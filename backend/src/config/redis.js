@@ -6,6 +6,11 @@ const logger = require('./logger');
 let client = null;
 
 const connectRedis = async () => {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_VERSION);
+  if (isServerless && !process.env.REDIS_URL) {
+    logger.info('Redis cache disabled in serverless mode (no REDIS_URL provided)');
+    return null;
+  }
   try {
     client = createClient({
       socket: {
