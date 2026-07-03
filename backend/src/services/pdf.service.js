@@ -5,8 +5,13 @@ const path = require('path');
 const fs = require('fs');
 const logger = require('../config/logger');
 
-const uploadsDir = path.join(__dirname, '../../uploads/invoices');
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_VERSION);
+const uploadsDir = isServerless ? '/tmp/invoices' : path.join(__dirname, '../../uploads/invoices');
+try {
+  if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  logger.warn('Could not create invoice uploads dir:', err.message);
+}
 
 /**
  * Generate invoice PDF buffer

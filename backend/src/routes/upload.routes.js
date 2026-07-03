@@ -8,13 +8,22 @@ const path = require('path');
 const sharp = require('sharp');
 const fs = require('fs');
 
-const uploadsDir = path.join(__dirname, '../../uploads');
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_VERSION);
+const uploadsDir = isServerless ? '/tmp/uploads' : path.join(__dirname, '../../uploads');
+try {
+  if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.warn('Could not create uploads dir:', err.message);
+}
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const dir = path.join(uploadsDir, req.body.folder || 'general');
-    fs.mkdirSync(dir, { recursive: true });
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    } catch (err) {
+      console.warn('Could not create destination dir:', err.message);
+    }
     cb(null, dir);
   },
   filename: (req, file, cb) => {

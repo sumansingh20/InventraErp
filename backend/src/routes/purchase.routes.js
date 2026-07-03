@@ -12,9 +12,14 @@ const router = express.Router();
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     const fs = require('fs');
-    const uploadDir = path.join(__dirname, '../../uploads/temp');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_VERSION);
+    const uploadDir = isServerless ? '/tmp/uploads/temp' : path.join(__dirname, '../../uploads/temp');
+    try {
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+    } catch (err) {
+      console.warn('Could not create upload dir:', err.message);
     }
     cb(null, uploadDir);
   },

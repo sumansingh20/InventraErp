@@ -9,7 +9,15 @@ const multer   = require('multer');
 const path     = require('path');
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, '../../uploads')),
+  destination: (req, file, cb) => {
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_VERSION);
+    const dir = isServerless ? '/tmp/uploads' : path.join(__dirname, '../../uploads');
+    try {
+      const fs = require('fs');
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    } catch (err) {}
+    cb(null, dir);
+  },
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1E9)}`;
     cb(null, `doc-${uniqueSuffix}${path.extname(file.originalname)}`);
