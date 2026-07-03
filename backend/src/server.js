@@ -85,6 +85,7 @@ const documentMgmtRoutes   = require('./routes/document-mgmt.routes');
 
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // ─── Security Middleware ───────────────────────────────────────────────────────

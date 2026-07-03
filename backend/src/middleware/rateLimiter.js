@@ -13,6 +13,7 @@ const createLimiter = (windowMs, max, message) => rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   handler: (req, res, next, options) => {
     next(new AppError(options.message.message, 429));
   }
