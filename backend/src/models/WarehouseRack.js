@@ -18,5 +18,5 @@ const warehouseRackSchema = new Schema({
 warehouseRackSchema.index({ warehouse: 1, zone: 1 });
 warehouseRackSchema.index({ warehouse: 1, code: 1 }, { unique: true, sparse: true });
 
-const WarehouseRack = mongoose.model('WarehouseRack', warehouseRackSchema);
+const WarehouseRack = mongoose.models.WarehouseRack || mongoose.model('WarehouseRack', warehouseRackSchema);
 module.exports = WarehouseRack;

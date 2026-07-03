@@ -46,6 +46,9 @@ router.route('/')
   .get(purchaseController.getPurchases)
   .post(purchaseController.createPurchase);
 
+// GRN List
+router.get('/grn', purchaseController.getGRNs);
+
 router.route('/:id')
   .get(purchaseController.getPurchaseById)
   .put(purchaseController.updatePurchase)

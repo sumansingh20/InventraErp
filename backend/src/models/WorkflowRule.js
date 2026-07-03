@@ -120,5 +120,5 @@ const workflowRuleSchema = new Schema({
 workflowRuleSchema.index({ company: 1, isActive: 1, 'trigger.event': 1 });
 workflowRuleSchema.index({ company: 1, category: 1 });
 
-const WorkflowRule = mongoose.model('WorkflowRule', workflowRuleSchema);
+const WorkflowRule = mongoose.models.WorkflowRule || mongoose.model('WorkflowRule', workflowRuleSchema);
 module.exports = WorkflowRule;

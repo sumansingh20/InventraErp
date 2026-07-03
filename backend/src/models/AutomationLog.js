@@ -39,5 +39,5 @@ automationLogSchema.index({ company: 1, createdAt: -1 });
 automationLogSchema.index({ company: 1, rule: 1, createdAt: -1 });
 automationLogSchema.index({ company: 1, status: 1 });
 
-const AutomationLog = mongoose.model('AutomationLog', automationLogSchema);
+const AutomationLog = mongoose.models.AutomationLog || mongoose.model('AutomationLog', automationLogSchema);
 module.exports = AutomationLog;

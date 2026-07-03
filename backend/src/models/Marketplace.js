@@ -94,7 +94,7 @@ marketplaceOrderSchema.index({ company: 1, channel: 1, channelOrderId: 1 }, { un
 marketplaceOrderSchema.index({ company: 1, status: 1 });
 marketplaceOrderSchema.index({ company: 1, channel: 1, createdAt: -1 });
 
-const MarketplaceOrder = mongoose.model('MarketplaceOrder', marketplaceOrderSchema);
+const MarketplaceOrder = mongoose.models.MarketplaceOrder || mongoose.model('MarketplaceOrder', marketplaceOrderSchema);
 
 // ─── Marketplace Listing ──────────────────────────────────────────────────────
 const marketplaceListingSchema = new Schema({
@@ -141,7 +141,7 @@ const marketplaceListingSchema = new Schema({
 marketplaceListingSchema.index({ company: 1, product: 1, channel: 1 }, { unique: true });
 marketplaceListingSchema.index({ company: 1, channel: 1, listingStatus: 1 });
 
-const MarketplaceListing = mongoose.model('MarketplaceListing', marketplaceListingSchema);
+const MarketplaceListing = mongoose.models.MarketplaceListing || mongoose.model('MarketplaceListing', marketplaceListingSchema);
 
 // ─── Channel Connection ───────────────────────────────────────────────────────
 const channelConnectionSchema = new Schema({
@@ -161,6 +161,6 @@ const channelConnectionSchema = new Schema({
 }, { timestamps: true });
 
 channelConnectionSchema.index({ company: 1, channel: 1 });
-const ChannelConnection = mongoose.model('ChannelConnection', channelConnectionSchema);
+const ChannelConnection = mongoose.models.ChannelConnection || mongoose.model('ChannelConnection', channelConnectionSchema);
 
 module.exports = { MarketplaceOrder, MarketplaceListing, ChannelConnection };

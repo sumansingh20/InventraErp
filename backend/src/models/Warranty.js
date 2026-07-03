@@ -25,5 +25,5 @@ const warrantySchema = new Schema({
 
 warrantySchema.index({ company: 1 });
 
-const Warranty = mongoose.model('Warranty', warrantySchema);
+const Warranty = mongoose.models.Warranty || mongoose.model('Warranty', warrantySchema);
 module.exports = Warranty;

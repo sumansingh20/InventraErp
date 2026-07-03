@@ -101,7 +101,7 @@ gstRouter.get('/gstr1', asyncHandler(async (req, res) => {
   const summary = await Invoice.aggregate([
     {
       $match: {
-        company: mongoose.Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         invoiceType: { $in: ['sale', 'pos'] },
         status: 'active',
         invoiceDate: { $gte: fromDate, $lte: toDate }
@@ -145,7 +145,7 @@ gstRouter.get('/hsn-summary', asyncHandler(async (req, res) => {
   const hsnSummary = await Invoice.aggregate([
     {
       $match: {
-        company: mongoose.Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         status: 'active',
         invoiceDate: { $gte: fromDate, $lte: toDate }
       }

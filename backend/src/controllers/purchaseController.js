@@ -120,7 +120,7 @@ exports.createGRN = asyncHandler(async (req, res) => {
         
         // Update product stock
         const result = await Inventory.aggregate([
-          { $match: { company: mongoose.Types.ObjectId(req.companyId), product: mongoose.Types.ObjectId(item.product) } },
+          { $match: { company: new mongoose.Types.ObjectId(req.companyId), product: new mongoose.Types.ObjectId(item.product) } },
           { $group: { _id: null, total: { $sum: '$quantity' } } }
         ]);
         await Product.findByIdAndUpdate(item.product, {
@@ -203,3 +203,19 @@ exports.ocrScan = asyncHandler(async (req, res) => {
     data: { ocrResult }
   });
 });
+
+// ─── Get All GRNs ──────────────────────────────────────────────────────────────
+exports.getGRNs = asyncHandler(async (req, res) => {
+  const { page = 1, limit = 50 } = req.query;
+  const skip = (page - 1) * limit;
+  const [grns, total] = await Promise.all([
+    GRN.find({ company: req.companyId })
+      .populate('purchaseOrder', 'poNumber')
+      .populate('supplier', 'name')
+      .populate('warehouse', 'name')
+      .sort('-receivedDate').skip(skip).limit(parseInt(limit)),
+    GRN.countDocuments({ company: req.companyId })
+  ]);
+  res.json({ success: true, data: { grns, total } });
+});
+

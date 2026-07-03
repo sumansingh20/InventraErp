@@ -430,7 +430,7 @@ exports.abcAnalysis = asyncHandler(async (req, res, next) => {
   const analysis = await StockMovement.aggregate([
     {
       $match: {
-        company: require('mongoose').Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         movementType: { $in: ['sale', 'pos_sale'] },
         createdAt: { $gte: fromDate }
       }
@@ -503,7 +503,7 @@ async function recordStockMovement(data) {
 
 async function updateProductTotalStock(companyId, productId) {
   const result = await Inventory.aggregate([
-    { $match: { company: require('mongoose').Types.ObjectId(companyId), product: require('mongoose').Types.ObjectId(productId) } },
+    { $match: { company: new mongoose.Types.ObjectId(companyId), product: new mongoose.Types.ObjectId(productId) } },
     { $group: { _id: null, total: { $sum: '$quantity' }, reserved: { $sum: '$reservedQty' } } }
   ]);
   

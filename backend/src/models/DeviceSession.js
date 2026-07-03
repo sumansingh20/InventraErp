@@ -51,5 +51,5 @@ deviceSessionSchema.index({ user: 1, isActive: 1 });
 deviceSessionSchema.index({ sessionId: 1 }, { unique: true });
 deviceSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const DeviceSession = mongoose.model('DeviceSession', deviceSessionSchema);
+const DeviceSession = mongoose.models.DeviceSession || mongoose.model('DeviceSession', deviceSessionSchema);
 module.exports = DeviceSession;

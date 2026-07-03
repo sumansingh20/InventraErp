@@ -145,6 +145,10 @@
           <i class="bi bi-pencil-square nav-item-icon"></i>
           <span class="nav-item-label">Adjustments</span>
         </a>
+        <a href="#" class="nav-item" data-route="inventory/serial-batch" id="nav-serial-batch">
+          <i class="bi bi-qr-code-scan nav-item-icon"></i>
+          <span class="nav-item-label">Serial & Batch Tracking</span>
+        </a>
         <a href="#" class="nav-item" data-route="inventory/barcode" id="nav-barcode">
           <i class="bi bi-upc-scan nav-item-icon"></i>
           <span class="nav-item-label">Barcode & Labels</span>
@@ -161,6 +165,10 @@
         <a href="#" class="nav-item" data-route="pos/bills" id="nav-pos-bills">
           <i class="bi bi-receipt nav-item-icon"></i>
           <span class="nav-item-label">Bills & Receipts</span>
+        </a>
+        <a href="#" class="nav-item" data-route="pos/returns" id="nav-pos-returns">
+          <i class="bi bi-arrow-counterclockwise nav-item-icon"></i>
+          <span class="nav-item-label">Returns & Refunds</span>
         </a>
       </div>
 
@@ -292,9 +300,48 @@
           <i class="bi bi-calendar-x nav-item-icon"></i>
           <span class="nav-item-label">Leave Management</span>
         </a>
-        <a href="#" class="nav-item" data-route="hrms/payroll" id="nav-payroll">
+        <a href="#" class="nav-item" data-route="payroll" id="nav-payroll">
           <i class="bi bi-cash-coin nav-item-icon"></i>
           <span class="nav-item-label">Payroll</span>
+        </a>
+      </div>
+
+      <!-- Fleet Management -->
+      <div class="nav-section">
+        <span class="nav-section-label">Fleet Management</span>
+        <a href="#" class="nav-item" data-route="fleet/vehicles" id="nav-fleet-vehicles">
+          <i class="bi bi-truck nav-item-icon"></i>
+          <span class="nav-item-label">Vehicles</span>
+        </a>
+        <a href="#" class="nav-item" data-route="fleet/fuel" id="nav-fleet-fuel">
+          <i class="bi bi-fuel-pump nav-item-icon"></i>
+          <span class="nav-item-label">Fuel Logs</span>
+        </a>
+        <a href="#" class="nav-item" data-route="fleet/trips" id="nav-fleet-trips">
+          <i class="bi bi-geo-alt nav-item-icon"></i>
+          <span class="nav-item-label">Trips</span>
+        </a>
+        <a href="#" class="nav-item" data-route="fleet/maintenance" id="nav-fleet-maintenance">
+          <i class="bi bi-tools nav-item-icon"></i>
+          <span class="nav-item-label">Maintenance</span>
+        </a>
+      </div>
+
+      <!-- Service Management -->
+      <div class="nav-section">
+        <span class="nav-section-label">Service Management</span>
+        <a href="#" class="nav-item" data-route="service/tickets" id="nav-service-tickets">
+          <i class="bi bi-ticket nav-item-icon"></i>
+          <span class="nav-item-label">Service Tickets</span>
+          <span class="nav-item-badge" id="openTicketsBadge" style="display:none;"></span>
+        </a>
+        <a href="#" class="nav-item" data-route="service/kanban" id="nav-service-kanban">
+          <i class="bi bi-kanban nav-item-icon"></i>
+          <span class="nav-item-label">Kanban Board</span>
+        </a>
+        <a href="#" class="nav-item" data-route="service/sla" id="nav-service-sla">
+          <i class="bi bi-shield-check nav-item-icon"></i>
+          <span class="nav-item-label">SLA Config</span>
         </a>
       </div>
 
@@ -324,23 +371,63 @@
         </a>
         <a href="#" class="nav-item" data-route="warehouse/transfers" id="nav-transfers">
           <i class="bi bi-arrow-repeat nav-item-icon"></i>
-          <span class="nav-item-label">Transfers</span>
+      </div>
+
+      <!-- Enterprise Operations -->
+      <div class="nav-section">
+        <span class="nav-section-label">Enterprise Operations</span>
+        <a href="#" class="nav-item" data-route="procurement/rfq" id="nav-procurement-rfq">
+          <i class="bi bi-cart-check nav-item-icon"></i>
+          <span class="nav-item-label">Procurement & RFQ</span>
+        </a>
+        <a href="#" class="nav-item" data-route="assets/register" id="nav-assets">
+          <i class="bi bi-laptop nav-item-icon"></i>
+          <span class="nav-item-label">Fixed Assets</span>
+        </a>
+        <a href="#" class="nav-item" data-route="documents/files" id="nav-documents">
+          <i class="bi bi-folder2-open nav-item-icon"></i>
+          <span class="nav-item-label">Documents & DMS</span>
+        </a>
+        <a href="#" class="nav-item" data-route="workflow" id="nav-workflow">
+          <i class="bi bi-lightning-charge nav-item-icon"></i>
+          <span class="nav-item-label">Workflow Automation</span>
         </a>
       </div>
 
-      <!-- Reports -->
+      <!-- Reports & Analytics -->
       <div class="nav-section">
         <span class="nav-section-label">Reports & Analytics</span>
-        <a href="#" class="nav-item" data-route="reports/sales" id="nav-sales-reports">
+        <a href="/analytics-finance.html" class="nav-item" id="nav-fin-analytics">
+          <i class="bi bi-currency-rupee nav-item-icon"></i>
+          <span class="nav-item-label">Finance Analytics</span>
+        </a>
+        <a href="/analytics-sales.html" class="nav-item" id="nav-sales-analytics">
           <i class="bi bi-graph-up-arrow nav-item-icon"></i>
+          <span class="nav-item-label">Sales Analytics</span>
+        </a>
+        <a href="/analytics-inventory.html" class="nav-item" id="nav-inv-analytics">
+          <i class="bi bi-box-seam nav-item-icon"></i>
+          <span class="nav-item-label">Inventory Analytics</span>
+        </a>
+        <a href="/analytics-hr.html" class="nav-item" id="nav-hr-analytics">
+          <i class="bi bi-people nav-item-icon"></i>
+          <span class="nav-item-label">HR Analytics</span>
+        </a>
+        <a href="/analytics-manufacturing.html" class="nav-item" id="nav-mfg-analytics">
+          <i class="bi bi-gear-wide-connected nav-item-icon"></i>
+          <span class="nav-item-label">Manufacturing Analytics</span>
+        </a>
+        
+        <a href="#" class="nav-item" data-route="reports/sales" id="nav-sales-reports" style="margin-top: 8px;">
+          <i class="bi bi-file-earmark-bar-graph nav-item-icon"></i>
           <span class="nav-item-label">Sales Reports</span>
         </a>
         <a href="#" class="nav-item" data-route="reports/inventory" id="nav-inv-reports">
-          <i class="bi bi-archive nav-item-icon"></i>
+          <i class="bi bi-file-earmark-spreadsheet nav-item-icon"></i>
           <span class="nav-item-label">Inventory Reports</span>
         </a>
         <a href="#" class="nav-item" data-route="reports/finance" id="nav-fin-reports">
-          <i class="bi bi-currency-rupee nav-item-icon"></i>
+          <i class="bi bi-file-earmark-ruled nav-item-icon"></i>
           <span class="nav-item-label">Finance Reports</span>
         </a>
       </div>
@@ -356,7 +443,7 @@
           <i class="bi bi-geo-alt nav-item-icon"></i>
           <span class="nav-item-label">Branches</span>
         </a>
-        <a href="#" class="nav-item" data-route="admin/company" id="nav-company">
+        <a href="/settings.html" class="nav-item" id="nav-company">
           <i class="bi bi-building-gear nav-item-icon"></i>
           <span class="nav-item-label">Company Settings</span>
         </a>
@@ -373,6 +460,9 @@
           <span class="user-role-text" id="userRoleText">—</span>
         </div>
         <div class="user-actions">
+          <a href="/settings.html" class="btn-icon sm" title="Settings" aria-label="Settings">
+            <i class="bi bi-gear-fill"></i>
+          </a>
           <button class="btn-icon sm" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark/light mode">
             <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
           </button>
@@ -431,7 +521,7 @@
               </div>
             </div>
             <div class="notif-panel-footer">
-              <a href="#" class="auth-link" style="font-size:13px;">View all notifications</a>
+              <a href="/notifications.html" class="auth-link" style="font-size:13px;">View all notifications</a>
             </div>
           </div>
         </div>
@@ -605,6 +695,15 @@
 <script src="/js/modules/reports.js"></script>
 <script src="/js/modules/gst.js"></script>
 <script src="/js/modules/admin.js"></script>
+
+<!-- Phase 4: New Modules -->
+<script src="/js/modules/fleet.js"></script>
+<script src="/js/modules/payroll.js"></script>
+<script src="/js/modules/service.js"></script>
+<script src="/js/modules/documents.js"></script>
+<script src="/js/modules/assets.js"></script>
+<script src="/js/modules/procurement.js"></script>
+<script src="/js/modules/workflow.js"></script>
 
 <!-- Service Worker -->
 <script>

@@ -68,5 +68,5 @@ fraudAlertSchema.index({ company: 1, status: 1, severity: 1 });
 fraudAlertSchema.index({ company: 1, alertType: 1 });
 fraudAlertSchema.index({ company: 1, detectedAt: -1 });
 
-const FraudAlert = mongoose.model('FraudAlert', fraudAlertSchema);
+const FraudAlert = mongoose.models.FraudAlert || mongoose.model('FraudAlert', fraudAlertSchema);
 module.exports = FraudAlert;

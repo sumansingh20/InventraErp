@@ -19,5 +19,5 @@ const warehouseShelfSchema = new Schema({
 warehouseShelfSchema.index({ rack: 1 });
 warehouseShelfSchema.index({ warehouse: 1, code: 1 }, { unique: true, sparse: true });
 
-const WarehouseShelf = mongoose.model('WarehouseShelf', warehouseShelfSchema);
+const WarehouseShelf = mongoose.models.WarehouseShelf || mongoose.model('WarehouseShelf', warehouseShelfSchema);
 module.exports = WarehouseShelf;

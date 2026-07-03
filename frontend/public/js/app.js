@@ -804,8 +804,59 @@ class AppController {
       this.confirmCallback = onConfirm;
       this.confirmModal.show();
     } else {
-      if (confirm(`${title}\n\n${body}`)) onConfirm();
+      if (window.confirm(`${title}\n\n${body}`)) onConfirm();
     }
+  }
+
+  /** Alias for showConfirm — used by newer modules */
+  confirm(body, onConfirm, type = 'primary') {
+    this.showConfirm('Confirm Action', body, onConfirm, type);
+  }
+
+  /* ── Generic Modal ─────────────────────────────────────────── */
+  showModal(title, content, onConfirm, confirmLabel = 'Save') {
+    // Reuse existing confirm modal infra or build a generic one
+    const existingModal = document.getElementById('genericModal');
+    if (existingModal) existingModal.remove();
+
+    const el = document.createElement('div');
+    el.id = 'genericModal';
+    el.style.cssText = [
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;',
+      'background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);animation:fadeIn 0.15s ease;'
+    ].join('');
+    el.innerHTML = `
+      <div style="width:100%;max-width:580px;background:var(--card-bg,#1a1f2e);border-radius:16px;
+        border:1px solid var(--color-border);box-shadow:0 24px 64px rgba(0,0,0,0.5);
+        animation:pageEnter 0.2s ease;max-height:90vh;display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--color-border);">
+          <h3 style="margin:0;font-size:17px;font-weight:700;">${title}</h3>
+          <button id="genericModalClose" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--color-text-muted);padding:4px;"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div style="padding:24px;overflow-y:auto;flex:1;">${content}</div>
+        <div style="padding:16px 24px;border-top:1px solid var(--color-border);display:flex;gap:10px;justify-content:flex-end;">
+          <button id="genericModalCancel" class="btn btn-outline">Cancel</button>
+          <button id="genericModalConfirm" class="btn btn-primary">${confirmLabel}</button>
+        </div>
+      </div>`;
+
+    document.body.appendChild(el);
+
+    const close = () => { el.style.animation='fadeOut 0.15s ease'; setTimeout(() => el.remove(), 150); };
+    document.getElementById('genericModalClose')?.addEventListener('click', close);
+    document.getElementById('genericModalCancel')?.addEventListener('click', close);
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+
+    document.getElementById('genericModalConfirm')?.addEventListener('click', async () => {
+      const btn = document.getElementById('genericModalConfirm');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; }
+      try {
+        await Promise.resolve(onConfirm?.());
+        close();
+      } catch(e) {
+        if (btn) { btn.disabled = false; btn.textContent = confirmLabel; }
+      }
+    });
   }
 
   /* ── Connection status ──────────────────────────────────────── */

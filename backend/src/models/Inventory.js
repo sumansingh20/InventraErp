@@ -37,7 +37,7 @@ inventorySchema.index({ company: 1, product: 1 });
 inventorySchema.index({ company: 1, warehouse: 1 });
 inventorySchema.index({ quantity: 1 });
 
-const Inventory = mongoose.model('Inventory', inventorySchema);
+const Inventory = mongoose.models.Inventory || mongoose.model('Inventory', inventorySchema);
 
 // Stock Movement (every stock in/out is tracked here)
 const stockMovementSchema = new Schema({
@@ -99,7 +99,7 @@ stockMovementSchema.index({ company: 1, warehouse: 1, createdAt: -1 });
 stockMovementSchema.index({ referenceId: 1, referenceType: 1 });
 stockMovementSchema.index({ company: 1, movementType: 1 });
 
-const StockMovement = mongoose.model('StockMovement', stockMovementSchema);
+const StockMovement = mongoose.models.StockMovement || mongoose.model('StockMovement', stockMovementSchema);
 
 // Batch tracking
 const batchSchema = new Schema({
@@ -123,7 +123,7 @@ const batchSchema = new Schema({
 batchSchema.index({ company: 1, product: 1, batchNumber: 1 });
 batchSchema.index({ expiryDate: 1 });
 
-const Batch = mongoose.model('Batch', batchSchema);
+const Batch = mongoose.models.Batch || mongoose.model('Batch', batchSchema);
 
 // Serial number tracking
 const serialSchema = new Schema({
@@ -151,6 +151,6 @@ const serialSchema = new Schema({
 serialSchema.index({ company: 1, product: 1, serialNumber: 1 }, { unique: true });
 serialSchema.index({ serialNumber: 1 });
 
-const Serial = mongoose.model('Serial', serialSchema);
+const Serial = mongoose.models.Serial || mongoose.model('Serial', serialSchema);
 
 module.exports = { Inventory, StockMovement, Batch, Serial };

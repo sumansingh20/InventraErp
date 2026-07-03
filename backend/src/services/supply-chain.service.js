@@ -11,7 +11,7 @@ const logger = require('../config/logger');
 exports.trackProductLifecycle = async (productId, companyId) => {
   const Product = require('../models/Product');
   const { Inventory, StockMovement, Batch, Serial } = require('../models/Inventory');
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Invoice = require('../models/Invoice');
   const Delivery = require('../models/Delivery');
   const Return = require('../models/Return');
@@ -259,7 +259,7 @@ exports.trackProductLifecycle = async (productId, companyId) => {
 
 // ─── Supply Chain Health Summary ──────────────────────────────────────────────
 exports.getSupplyChainHealth = async (companyId) => {
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Invoice = require('../models/Invoice');
   const Delivery = require('../models/Delivery');
   const { Inventory } = require('../models/Inventory');

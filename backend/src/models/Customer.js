@@ -107,5 +107,5 @@ customerSchema.index({ company: 1, name: 'text', phone: 'text', code: 'text' });
 customerSchema.index({ company: 1, isActive: 1 });
 customerSchema.index({ 'gst.gstin': 1 }, { sparse: true });
 
-const Customer = mongoose.model('Customer', customerSchema);
+const Customer = mongoose.models.Customer || mongoose.model('Customer', customerSchema);
 module.exports = Customer;

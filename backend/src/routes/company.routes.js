@@ -73,7 +73,8 @@ module.exports.branchRouter = branchRouter;
 // ─── Warehouse Routes ──────────────────────────────────────────────────────────
 const warehouseRouter = express.Router();
 const Warehouse = require('../models/Warehouse');
-const { WarehouseZone, WarehouseBin } = require('../models/WarehouseZone');
+const WarehouseZone = require('../models/WarehouseZone');
+const WarehouseBin = require('../models/WarehouseBin');
 warehouseRouter.use(authenticate);
 
 warehouseRouter.get('/', asyncHandler(async (req, res) => {

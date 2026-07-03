@@ -161,5 +161,5 @@ companySchema.virtual('branches', {
   foreignField: 'company'
 });
 
-const Company = mongoose.model('Company', companySchema);
+const Company = mongoose.models.Company || mongoose.model('Company', companySchema);
 module.exports = Company;

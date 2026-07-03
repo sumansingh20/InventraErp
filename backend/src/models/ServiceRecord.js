@@ -35,5 +35,5 @@ const serviceRecordSchema = new Schema({
 serviceRecordSchema.index({ company: 1, ticketNumber: 1 });
 serviceRecordSchema.index({ serial: 1 });
 
-const ServiceRecord = mongoose.model('ServiceRecord', serviceRecordSchema);
+const ServiceRecord = mongoose.models.ServiceRecord || mongoose.model('ServiceRecord', serviceRecordSchema);
 module.exports = ServiceRecord;

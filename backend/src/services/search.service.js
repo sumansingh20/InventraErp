@@ -187,7 +187,7 @@ exports.searchInvoices = async (companyId, q, limit) => {
 
 exports.searchPurchaseOrders = async (companyId, q, limit) => {
   try {
-    const PurchaseOrder = require('../models/PurchaseOrder');
+    const { PurchaseOrder } = require('../models/PurchaseOrder');
     const items = await PurchaseOrder.find({
       company: companyId,
       $or: [

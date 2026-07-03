@@ -3,7 +3,7 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
-const { Employee, Attendance, Leave, Payroll, Shift } = require('../models/Employee');
+const { Employee, Attendance, Leave, Payroll, Shift, JobPosting, JobApplication } = require('../models/Employee');
 const counterService = require('../services/counter.service');
 
 const router = express.Router();
@@ -222,6 +222,45 @@ router.get('/shifts', asyncHandler(async (req, res) => {
 router.post('/shifts', asyncHandler(async (req, res) => {
   const shift = await Shift.create({ ...req.body, company: req.companyId, createdBy: req.user._id });
   res.status(201).json({ success: true, data: { shift } });
+}));
+
+// ─── Recruitment ────────────────────────────────────────────────────────────────
+router.get('/recruitment/jobs', asyncHandler(async (req, res) => {
+  const { status, limit = 50 } = req.query;
+  const filter = { company: req.companyId };
+  if (status) filter.status = status;
+  const jobs = await JobPosting.find(filter).sort({ createdAt: -1 }).limit(parseInt(limit));
+  res.json({ success: true, data: { jobs } });
+}));
+
+router.post('/recruitment/jobs', asyncHandler(async (req, res) => {
+  const job = await JobPosting.create({ ...req.body, company: req.companyId });
+  res.status(201).json({ success: true, message: 'Job posting created', data: { job } });
+}));
+
+router.get('/recruitment/applications', asyncHandler(async (req, res) => {
+  const { jobId, status } = req.query;
+  const filter = { company: req.companyId };
+  if (jobId) filter.job = jobId;
+  if (status) filter.status = status;
+  const applications = await JobApplication.find(filter).populate('job', 'title department').sort({ createdAt: -1 });
+  res.json({ success: true, data: { applications } });
+}));
+
+router.post('/recruitment/applications', asyncHandler(async (req, res) => {
+  const application = await JobApplication.create({ ...req.body, company: req.companyId });
+  await JobPosting.findByIdAndUpdate(application.job, { $inc: { applicationsCount: 1 } });
+  res.status(201).json({ success: true, message: 'Application submitted', data: { application } });
+}));
+
+router.patch('/recruitment/applications/:id', asyncHandler(async (req, res) => {
+  const application = await JobApplication.findOneAndUpdate(
+    { _id: req.params.id, company: req.companyId },
+    { status: req.body.status, notes: req.body.notes },
+    { new: true }
+  );
+  if (!application) throw new AppError('Application not found', 404);
+  res.json({ success: true, message: 'Application status updated', data: { application } });
 }));
 
 module.exports = router;

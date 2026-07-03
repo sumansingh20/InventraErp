@@ -38,5 +38,5 @@ const warehouseBinSchema = new Schema({
 warehouseBinSchema.index({ warehouse: 1, binCode: 1 }, { unique: true });
 warehouseBinSchema.index({ shelf: 1 });
 
-const WarehouseBin = mongoose.model('WarehouseBin', warehouseBinSchema);
+const WarehouseBin = mongoose.models.WarehouseBin || mongoose.model('WarehouseBin', warehouseBinSchema);
 module.exports = WarehouseBin;

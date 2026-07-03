@@ -19,7 +19,7 @@ const categorySchema = new Schema({
 categorySchema.index({ company: 1, parent: 1 });
 categorySchema.index({ company: 1, slug: 1 });
 
-const Category = mongoose.model('Category', categorySchema);
+const Category = mongoose.models.Category || mongoose.model('Category', categorySchema);
 
 // ─── Brand ────────────────────────────────────────────────────────────────────
 const brandSchema = new Schema({
@@ -32,7 +32,7 @@ const brandSchema = new Schema({
 }, { timestamps: true });
 
 brandSchema.index({ company: 1 });
-const Brand = mongoose.model('Brand', brandSchema);
+const Brand = mongoose.models.Brand || mongoose.model('Brand', brandSchema);
 
 // ─── Unit of Measurement ──────────────────────────────────────────────────────
 const unitSchema = new Schema({
@@ -52,6 +52,6 @@ const unitSchema = new Schema({
 }, { timestamps: true });
 
 unitSchema.index({ company: 1 });
-const Unit = mongoose.model('Unit', unitSchema);
+const Unit = mongoose.models.Unit || mongoose.model('Unit', unitSchema);
 
 module.exports = { Category, Brand, Unit };

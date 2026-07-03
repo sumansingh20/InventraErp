@@ -13,7 +13,17 @@
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f"
   },
-  "keywords": ["erp", "inventory", "accounting", "pos", "crm", "hrms"],
+  "keywords": [
+    "erp",
+    "inventory",
+    "accounting",
+    "pos",
+    "crm",
+    "hrms"
+  ],
   "author": "Inventra Systems",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "vercel": "^54.18.1"
+  }
 }

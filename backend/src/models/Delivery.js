@@ -98,5 +98,5 @@ deliverySchema.index({ company: 1, status: 1 });
 deliverySchema.index({ company: 1, deliveryAgent: 1 });
 deliverySchema.index({ company: 1, deliveryNumber: 1 });
 
-const Delivery = mongoose.model('Delivery', deliverySchema);
+const Delivery = mongoose.models.Delivery || mongoose.model('Delivery', deliverySchema);
 module.exports = Delivery;

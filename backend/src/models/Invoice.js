@@ -173,5 +173,5 @@ invoiceSchema.index({ company: 1, invoiceDate: -1 });
 invoiceSchema.index({ company: 1, paymentStatus: 1 });
 invoiceSchema.index({ company: 1, invoiceType: 1 });
 
-const Invoice = mongoose.model('Invoice', invoiceSchema);
+const Invoice = mongoose.models.Invoice || mongoose.model('Invoice', invoiceSchema);
 module.exports = Invoice;

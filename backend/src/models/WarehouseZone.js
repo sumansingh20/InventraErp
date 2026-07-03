@@ -23,6 +23,6 @@ const warehouseZoneSchema = new Schema({
 warehouseZoneSchema.index({ warehouse: 1 });
 warehouseZoneSchema.index({ warehouse: 1, code: 1 }, { unique: true, sparse: true });
 
-const WarehouseZone = mongoose.model('WarehouseZone', warehouseZoneSchema);
+const WarehouseZone = mongoose.models.WarehouseZone || mongoose.model('WarehouseZone', warehouseZoneSchema);
 
 module.exports = WarehouseZone;

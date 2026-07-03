@@ -77,5 +77,5 @@ assetSchema.index({ company: 1, assetCode: 1 }, { unique: true, sparse: true });
 assetSchema.index({ company: 1, assetType: 1 });
 assetSchema.index({ company: 1, assignedTo: 1 });
 
-const Asset = mongoose.model('Asset', assetSchema);
+const Asset = mongoose.models.Asset || mongoose.model('Asset', assetSchema);
 module.exports = Asset;

@@ -68,7 +68,7 @@ accountSchema.index({ company: 1, accountType: 1 });
 accountSchema.index({ company: 1, parent: 1 });
 accountSchema.index({ company: 1, name: 'text' });
 
-const Account = mongoose.model('Account', accountSchema);
+const Account = mongoose.models.Account || mongoose.model('Account', accountSchema);
 
 // Journal Entry
 const journalEntrySchema = new Schema({
@@ -127,7 +127,7 @@ journalEntrySchema.index({ company: 1, entryDate: -1 });
 journalEntrySchema.index({ company: 1, entryType: 1 });
 journalEntrySchema.index({ referenceId: 1, referenceType: 1 });
 
-const JournalEntry = mongoose.model('JournalEntry', journalEntrySchema);
+const JournalEntry = mongoose.models.JournalEntry || mongoose.model('JournalEntry', journalEntrySchema);
 
 // Ledger entry (for fast reporting)
 const ledgerEntrySchema = new Schema({
@@ -154,6 +154,6 @@ const ledgerEntrySchema = new Schema({
 ledgerEntrySchema.index({ company: 1, account: 1, entryDate: -1 });
 ledgerEntrySchema.index({ company: 1, entryDate: -1 });
 
-const LedgerEntry = mongoose.model('LedgerEntry', ledgerEntrySchema);
+const LedgerEntry = mongoose.models.LedgerEntry || mongoose.model('LedgerEntry', ledgerEntrySchema);
 
 module.exports = { Account, JournalEntry, LedgerEntry };

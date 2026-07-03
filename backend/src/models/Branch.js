@@ -52,5 +52,5 @@ const branchSchema = new Schema({
 branchSchema.index({ company: 1 });
 branchSchema.index({ company: 1, code: 1 }, { unique: true, sparse: true });
 
-const Branch = mongoose.model('Branch', branchSchema);
+const Branch = mongoose.models.Branch || mongoose.model('Branch', branchSchema);
 module.exports = Branch;

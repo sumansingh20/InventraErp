@@ -193,7 +193,7 @@ const grnSchema = new Schema({
 grnSchema.index({ company: 1, grnNumber: 1 }, { unique: true });
 grnSchema.index({ company: 1, purchaseOrder: 1 });
 
-const PurchaseOrder = mongoose.model('PurchaseOrder', purchaseOrderSchema);
-const GRN = mongoose.model('GRN', grnSchema);
+const PurchaseOrder = mongoose.models.PurchaseOrder || mongoose.model('PurchaseOrder', purchaseOrderSchema);
+const GRN = mongoose.models.GRN || mongoose.model('GRN', grnSchema);
 
 module.exports = { PurchaseOrder, GRN };

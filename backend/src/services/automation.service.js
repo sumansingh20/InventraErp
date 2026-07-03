@@ -246,7 +246,7 @@ exports.executeAction = async (action, rule) => {
  */
 exports.autoCreatePurchaseOrders = async (companyId, params = {}) => {
   const { Inventory } = require('../models/Inventory');
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Product = require('../models/Product');
   const { generatePoNumber } = require('./counter.service');
 
@@ -362,7 +362,7 @@ exports.generateSalesForecast = async (companyId, days = 30) => {
  */
 exports.generateCashFlowForecast = async (companyId) => {
   const Invoice = require('../models/Invoice');
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const BusinessInsight = require('../models/BusinessInsight');
 
   // Pending receivables
@@ -411,7 +411,7 @@ exports.generateCashFlowForecast = async (companyId) => {
  * Rank suppliers by performance score
  */
 exports.rankSuppliers = async (companyId) => {
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const { Return } = require('../models/Return') || {};
   const BusinessInsight = require('../models/BusinessInsight');
 

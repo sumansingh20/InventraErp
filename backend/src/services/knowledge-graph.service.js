@@ -13,7 +13,7 @@ exports.getProduct360 = async (productId, companyId) => {
   const Product = require('../models/Product');
   const { Inventory, StockMovement, Batch, Serial } = require('../models/Inventory');
   const Invoice = require('../models/Invoice');
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Return = require('../models/Return');
   const Warranty = require('../models/Warranty');
   const ServiceRecord = require('../models/ServiceRecord');
@@ -271,7 +271,7 @@ exports.getCustomer360 = async (customerId, companyId) => {
 // ─── Supplier Reliability Score ───────────────────────────────────────────────
 exports.getSupplierScore = async (supplierId, companyId) => {
   const Supplier = require('../models/Supplier');
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Return = require('../models/Return');
 
   const mongoose = require('mongoose');

@@ -162,5 +162,5 @@ productSchema.virtual('effectiveTaxRate').get(function () {
   return this.taxes.reduce((sum, t) => sum + (t.rate || 0), 0);
 });
 
-const Product = mongoose.model('Product', productSchema);
+const Product = mongoose.models.Product || mongoose.model('Product', productSchema);
 module.exports = Product;

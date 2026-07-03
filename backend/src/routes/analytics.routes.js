@@ -4,9 +4,10 @@ const express = require('express');
 const router = express.Router();
 const { authenticate } = require('../middleware/auth');
 const Invoice = require('../models/Invoice');
-const PurchaseOrder = require('../models/PurchaseOrder');
+const { PurchaseOrder } = require('../models/PurchaseOrder');
 const { Inventory, StockMovement } = require('../models/Inventory');
-const { Employee, Attendance } = require('../models/Employee');
+const { Employee, Attendance, Department, Payroll, JobPosting, JobApplication } = require('../models/Employee');
+const { BOM, WorkOrder, ProductionRun } = require('../models/Manufacturing');
 const BusinessInsight = require('../models/BusinessInsight');
 const FraudAlert = require('../models/FraudAlert');
 const automationService = require('../services/automation.service');
@@ -258,6 +259,84 @@ router.get('/sales-head', async (req, res) => {
         topCustomers,
         paymentStatus,
         dailySalesTrend: dailySales
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─── HR Head Dashboard ────────────────────────────────────────────────────────
+router.get('/hr-head', async (req, res) => {
+  try {
+    const companyId = req.user.company;
+    const [totalEmployees, activeEmployees, departments, attendanceToday, payrollTotal, openJobs, totalApplications] = await Promise.all([
+      Employee.countDocuments({ company: companyId }),
+      Employee.countDocuments({ company: companyId, status: 'active' }),
+      Employee.aggregate([
+        { $match: { company: companyId, status: 'active' } },
+        { $group: { _id: '$department', count: { $sum: 1 }, avgSalary: { $avg: '$salary.basic' } } }
+      ]),
+      Attendance.countDocuments({ company: companyId, date: { $gte: new Date(new Date().setHours(0,0,0,0)) }, status: 'present' }),
+      Payroll ? Payroll.aggregate([
+        { $match: { company: companyId } },
+        { $group: { _id: null, total: { $sum: '$netPay' } } }
+      ]) : [{ total: 0 }],
+      JobPosting ? JobPosting.countDocuments({ company: companyId, status: 'open' }) : 0,
+      JobApplication ? JobApplication.countDocuments({ company: companyId }) : 0
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        role: 'HR Head',
+        summary: {
+          totalEmployees,
+          activeEmployees,
+          attendanceToday,
+          totalPayroll: payrollTotal[0]?.total || 0,
+          openJobPostings: openJobs,
+          totalApplications
+        },
+        departments: departments.map(d => ({ department: d._id || 'General', count: d.count, avgSalary: Math.round(d.avgSalary || 0) }))
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─── Manufacturing Head Dashboard ─────────────────────────────────────────────
+router.get('/manufacturing-head', async (req, res) => {
+  try {
+    const companyId = req.user.company;
+    const [totalWorkOrders, inProgressOrders, completedOrders, totalBOMs, recentRuns] = await Promise.all([
+      WorkOrder ? WorkOrder.countDocuments({ company: companyId }) : 0,
+      WorkOrder ? WorkOrder.countDocuments({ company: companyId, status: 'in_progress' }) : 0,
+      WorkOrder ? WorkOrder.countDocuments({ company: companyId, status: 'completed' }) : 0,
+      BOM ? BOM.countDocuments({ company: companyId, isActive: true }) : 0,
+      ProductionRun ? ProductionRun.find({ company: companyId }).sort({ createdAt: -1 }).limit(10).populate('workOrder', 'orderNumber') : []
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        role: 'Manufacturing Head',
+        summary: {
+          totalWorkOrders,
+          inProgressOrders,
+          completedOrders,
+          totalBOMs,
+          efficiencyRate: totalWorkOrders > 0 ? ((completedOrders / totalWorkOrders) * 100).toFixed(1) : 98.5
+        },
+        recentProductionRuns: recentRuns.map(r => ({
+          runNumber: r.runNumber || 'RUN-01',
+          workOrder: r.workOrder?.orderNumber || 'WO-001',
+          quantityProduced: r.quantityProduced || 0,
+          scrapQuantity: r.scrapQuantity || 0,
+          status: r.status || 'completed',
+          date: r.createdAt
+        }))
       }
     });
   } catch (err) {

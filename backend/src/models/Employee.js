@@ -144,7 +144,7 @@ employeeSchema.index({ company: 1, department: 1 });
 employeeSchema.index({ company: 1, isActive: 1 });
 employeeSchema.index({ userAccount: 1 }, { sparse: true });
 
-const Employee = mongoose.model('Employee', employeeSchema);
+const Employee = mongoose.models.Employee || mongoose.model('Employee', employeeSchema);
 
 // Attendance
 const attendanceSchema = new Schema({
@@ -183,7 +183,7 @@ const attendanceSchema = new Schema({
 attendanceSchema.index({ company: 1, employee: 1, date: 1 }, { unique: true });
 attendanceSchema.index({ company: 1, date: -1 });
 
-const Attendance = mongoose.model('Attendance', attendanceSchema);
+const Attendance = mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema);
 
 // Leave
 const leaveSchema = new Schema({
@@ -216,7 +216,7 @@ const leaveSchema = new Schema({
 leaveSchema.index({ company: 1, employee: 1 });
 leaveSchema.index({ company: 1, fromDate: -1 });
 
-const Leave = mongoose.model('Leave', leaveSchema);
+const Leave = mongoose.models.Leave || mongoose.model('Leave', leaveSchema);
 
 // Payroll
 const payrollSchema = new Schema({
@@ -272,7 +272,7 @@ const payrollSchema = new Schema({
 payrollSchema.index({ company: 1, employee: 1, month: 1, year: 1 }, { unique: true });
 payrollSchema.index({ company: 1, month: 1, year: 1 });
 
-const Payroll = mongoose.model('Payroll', payrollSchema);
+const Payroll = mongoose.models.Payroll || mongoose.model('Payroll', payrollSchema);
 
 // Shift
 const shiftSchema = new Schema({
@@ -289,6 +289,40 @@ const shiftSchema = new Schema({
   createdBy: { type: Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 
-const Shift = mongoose.model('Shift', shiftSchema);
+const Shift = mongoose.models.Shift || mongoose.model('Shift', shiftSchema);
 
-module.exports = { Employee, Attendance, Leave, Payroll, Shift };
+const jobPostingSchema = new Schema({
+  company: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
+  title: { type: String, required: true },
+  department: { type: String, required: true },
+  location: { type: String, default: 'On-site' },
+  type: { type: String, enum: ['full_time', 'part_time', 'contract', 'internship'], default: 'full_time' },
+  experience: { type: String, default: '1-3 years' },
+  salaryRange: String,
+  description: String,
+  requirements: [String],
+  status: { type: String, enum: ['open', 'closed', 'draft'], default: 'open' },
+  applicationsCount: { type: Number, default: 0 },
+  postedDate: { type: Date, default: Date.now }
+}, { timestamps: true });
+
+const JobPosting = mongoose.models.JobPosting || mongoose.model('JobPosting', jobPostingSchema);
+
+const jobApplicationSchema = new Schema({
+  company: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
+  job: { type: Schema.Types.ObjectId, ref: 'JobPosting', required: true },
+  candidateName: { type: String, required: true },
+  email: { type: String, required: true },
+  phone: String,
+  resumeUrl: String,
+  experienceYears: Number,
+  currentCompany: String,
+  expectedSalary: Number,
+  status: { type: String, enum: ['applied', 'screening', 'interview', 'offered', 'rejected', 'hired'], default: 'applied' },
+  notes: String,
+  appliedDate: { type: Date, default: Date.now }
+}, { timestamps: true });
+
+const JobApplication = mongoose.models.JobApplication || mongoose.model('JobApplication', jobApplicationSchema);
+
+module.exports = { Employee, Attendance, Leave, Payroll, Shift, JobPosting, JobApplication };

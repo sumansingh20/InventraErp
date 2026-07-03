@@ -64,5 +64,5 @@ warehouseSchema.virtual('zones', {
   foreignField: 'warehouse'
 });
 
-const Warehouse = mongoose.model('Warehouse', warehouseSchema);
+const Warehouse = mongoose.models.Warehouse || mongoose.model('Warehouse', warehouseSchema);
 module.exports = Warehouse;

@@ -54,5 +54,5 @@ const returnSchema = new Schema({
 
 returnSchema.index({ company: 1, returnNumber: 1 });
 
-const Return = mongoose.model('Return', returnSchema);
+const Return = mongoose.models.Return || mongoose.model('Return', returnSchema);
 module.exports = Return;

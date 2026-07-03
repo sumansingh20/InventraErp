@@ -63,5 +63,5 @@ contractSchema.index({ company: 1, contractNumber: 1 }, { unique: true, sparse: 
 contractSchema.index({ company: 1, status: 1 });
 contractSchema.index({ company: 1, endDate: 1 });
 
-const Contract = mongoose.model('Contract', contractSchema);
+const Contract = mongoose.models.Contract || mongoose.model('Contract', contractSchema);
 module.exports = Contract;

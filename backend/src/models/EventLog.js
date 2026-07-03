@@ -106,5 +106,5 @@ eventLogSchema.index({ company: 1, eventType: 1, createdAt: -1 });
 eventLogSchema.index({ company: 1, severity: 1, createdAt: -1 });
 eventLogSchema.index({ createdAt: -1 }); // global time-travel queries
 
-const EventLog = mongoose.model('EventLog', eventLogSchema);
+const EventLog = mongoose.models.EventLog || mongoose.model('EventLog', eventLogSchema);
 module.exports = EventLog;

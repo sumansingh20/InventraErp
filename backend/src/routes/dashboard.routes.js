@@ -15,7 +15,7 @@ const mongoose = require('mongoose');
 const router = express.Router();
 router.use(authenticate);
 
-const oid = (id) => mongoose.Types.ObjectId(id);
+const oid = (id) => new mongoose.Types.ObjectId(id);
 
 // ─── Executive Dashboard ────────────────────────────────────────────────────────
 router.get('/', asyncHandler(async (req, res) => {
@@ -260,4 +260,160 @@ router.get('/inventory-analytics', asyncHandler(async (req, res) => {
   res.json({ success: true, data: { valueByCategory, movementSummary, stockValue: stockValue[0] } });
 }));
 
+// ─── Finance Dashboard ──────────────────────────────────────────────────────────
+router.get('/finance', asyncHandler(async (req, res) => {
+  const companyId = oid(req.companyId);
+  const cacheKey = `dash:finance:${req.companyId}`;
+  const cached = await (require('../config/redis').get)(cacheKey);
+  if (cached) return res.json({ success: true, data: cached, cached: true });
+
+  const today = new Date();
+  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const startOfYear = new Date(today.getFullYear(), 3, 1); // April 1 Indian FY
+
+  const Accounting = require('../models/Accounting');
+
+  const [monthRevenue, monthCost, unpaidReceivables, unpaidPayables, monthlyPnl, cashBalance] = await Promise.all([
+    Invoice.aggregate([
+      { $match: { company: companyId, invoiceType: { $in: ['sale','pos'] }, status: 'active', invoiceDate: { $gte: startOfMonth } } },
+      { $group: { _id: null, total: { $sum: '$grandTotal' }, tax: { $sum: '$totalTax' } } }
+    ]),
+    PurchaseOrder.aggregate([
+      { $match: { company: companyId, status: { $nin: ['cancelled'] }, orderDate: { $gte: startOfMonth } } },
+      { $group: { _id: null, total: { $sum: '$grandTotal' } } }
+    ]),
+    Invoice.aggregate([
+      { $match: { company: companyId, invoiceType: { $in: ['sale','pos'] }, paymentStatus: { $in: ['pending','partial'] } } },
+      { $group: { _id: null, total: { $sum: '$balanceDue' }, count: { $sum: 1 } } }
+    ]),
+    PurchaseOrder.aggregate([
+      { $match: { company: companyId, paymentStatus: { $in: ['pending','partial'] } } },
+      { $group: { _id: null, total: { $sum: '$balanceDue' }, count: { $sum: 1 } } }
+    ]),
+    Invoice.aggregate([
+      { $match: { company: companyId, invoiceType: { $in: ['sale','pos'] }, status: 'active', invoiceDate: { $gte: startOfYear } } },
+      { $group: { _id: { month: { $month: '$invoiceDate' } }, revenue: { $sum: '$grandTotal' } } },
+      { $sort: { '_id.month': 1 } }
+    ]),
+    // Placeholder cash balance
+    Promise.resolve([{ balance: 0 }])
+  ]);
+
+  const revenue = monthRevenue[0]?.total || 0;
+  const cost = monthCost[0]?.total || 0;
+  const data = {
+    kpis: {
+      monthRevenue: revenue,
+      monthCost: cost,
+      grossProfit: revenue - cost,
+      grossMargin: revenue > 0 ? (((revenue - cost) / revenue) * 100).toFixed(1) : 0,
+      unpaidReceivables: unpaidReceivables[0]?.total || 0,
+      receivableCount: unpaidReceivables[0]?.count || 0,
+      unpaidPayables: unpaidPayables[0]?.total || 0,
+      payableCount: unpaidPayables[0]?.count || 0,
+    },
+    monthlyPnl
+  };
+
+  await (require('../config/redis').set)(cacheKey, data, 900);
+  res.json({ success: true, data });
+}));
+
+// ─── HR Dashboard ─────────────────────────────────────────────────────────────
+router.get('/hr', asyncHandler(async (req, res) => {
+  const companyId = oid(req.companyId);
+  const { Employee: Emp, Attendance: Att, Leave: Lv } = require('../models/Employee');
+  const today = new Date();
+  const startOfToday = new Date(today.setHours(0,0,0,0));
+  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  const [totalEmp, presentToday, onLeave, pendingLeaves, newHires, departmentWise] = await Promise.all([
+    Emp.countDocuments({ company: companyId, status: 'active' }),
+    Att.countDocuments({ company: companyId, date: { $gte: startOfToday }, status: { $in: ['present', 'late'] } }),
+    Att.countDocuments({ company: companyId, date: { $gte: startOfToday }, status: 'on_leave' }),
+    Lv.countDocuments({ company: companyId, status: 'pending' }),
+    Emp.countDocuments({ company: companyId, joiningDate: { $gte: startOfMonth } }),
+    Emp.aggregate([
+      { $match: { company: companyId, status: 'active' } },
+      { $group: { _id: '$department', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 8 }
+    ])
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      kpis: { totalEmp, presentToday, onLeave, pendingLeaves, newHires, attendanceRate: totalEmp > 0 ? Math.round((presentToday / totalEmp) * 100) : 0 },
+      departmentWise
+    }
+  });
+}));
+
+// ─── Warehouse Dashboard ──────────────────────────────────────────────────────
+router.get('/warehouse', asyncHandler(async (req, res) => {
+  const companyId = oid(req.companyId);
+  const Warehouse = require('../models/Warehouse');
+
+  const [warehouseCount, totalSKUs, lowStockCount, recentTransfers, valueByWarehouse] = await Promise.all([
+    Warehouse.countDocuments({ company: companyId }),
+    Inventory.countDocuments({ company: companyId }),
+    Inventory.countDocuments({ company: companyId, $expr: { $lte: ['$quantity', '$reorderPoint'] } }),
+    StockMovement.find({ company: companyId, movementType: 'transfer' })
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .populate('fromWarehouse', 'name')
+      .populate('toWarehouse', 'name')
+      .populate('product', 'name sku')
+      .lean(),
+    Inventory.aggregate([
+      { $match: { company: companyId } },
+      { $lookup: { from: 'products', localField: 'product', foreignField: '_id', as: 'product' } },
+      { $unwind: '$product' },
+      { $group: { _id: '$warehouse', totalQty: { $sum: '$quantity' }, totalValue: { $sum: { $multiply: ['$quantity', '$product.costPrice'] } } } },
+      { $lookup: { from: 'warehouses', localField: '_id', foreignField: '_id', as: 'warehouse' } },
+      { $unwind: { path: '$warehouse', preserveNullAndEmptyArrays: true } }
+    ])
+  ]);
+
+  res.json({
+    success: true,
+    data: { kpis: { warehouseCount, totalSKUs, lowStockCount }, recentTransfers, valueByWarehouse }
+  });
+}));
+
+// ─── Manufacturing Dashboard ──────────────────────────────────────────────────
+router.get('/manufacturing', asyncHandler(async (req, res) => {
+  const companyId = oid(req.companyId);
+  const { WorkOrder, ProductionRun } = require('../models/Manufacturing');
+
+  const [woCounts, productionToday, efficiency] = await Promise.all([
+    WorkOrder.aggregate([
+      { $match: { company: companyId } },
+      { $group: { _id: '$status', count: { $sum: 1 } } }
+    ]),
+    ProductionRun.aggregate([
+      { $match: { company: companyId, date: { $gte: new Date(new Date().setHours(0,0,0,0)) } } },
+      { $group: { _id: null, produced: { $sum: '$quantityProduced' }, waste: { $sum: '$wasteQuantity' } } }
+    ]),
+    ProductionRun.aggregate([
+      { $match: { company: companyId, date: { $gte: new Date(Date.now() - 30*24*60*60*1000) } } },
+      { $group: { _id: null, produced: { $sum: '$quantityProduced' }, waste: { $sum: '$wasteQuantity' } } }
+    ])
+  ]);
+
+  const eff = efficiency[0] || { produced: 0, waste: 0 };
+  const yieldRate = eff.produced + eff.waste > 0
+    ? Math.round((eff.produced / (eff.produced + eff.waste)) * 100)
+    : 100;
+
+  res.json({
+    success: true,
+    data: {
+      kpis: { woCounts, todayProduction: productionToday[0] || { produced: 0, waste: 0 }, yieldRate },
+    }
+  });
+}));
+
 module.exports = router;
+

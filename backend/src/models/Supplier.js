@@ -103,5 +103,5 @@ supplierSchema.index({ company: 1, name: 'text', phone: 'text', code: 'text' });
 supplierSchema.index({ company: 1, isActive: 1 });
 supplierSchema.index({ gstin: 1 }, { sparse: true });
 
-const Supplier = mongoose.model('Supplier', supplierSchema);
+const Supplier = mongoose.models.Supplier || mongoose.model('Supplier', supplierSchema);
 module.exports = Supplier;

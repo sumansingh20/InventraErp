@@ -55,5 +55,5 @@ businessInsightSchema.index({ company: 1, insightType: 1, status: 1 });
 businessInsightSchema.index({ company: 1, entityType: 1, entityId: 1 });
 businessInsightSchema.index({ company: 1, generatedAt: -1 });
 
-const BusinessInsight = mongoose.model('BusinessInsight', businessInsightSchema);
+const BusinessInsight = mongoose.models.BusinessInsight || mongoose.model('BusinessInsight', businessInsightSchema);
 module.exports = BusinessInsight;

@@ -245,7 +245,7 @@ exports.extractLineItems = (lines) => {
 
 // ─── Auto-Create Purchase Entry from OCR Result ───────────────────────────────
 exports.autoCreatePurchaseEntry = async (ocrResult, companyId, userId, options = {}) => {
-  const PurchaseOrder = require('../models/PurchaseOrder');
+  const { PurchaseOrder } = require('../models/PurchaseOrder');
   const Supplier = require('../models/Supplier');
   const Product = require('../models/Product');
   const { generatePoNumber } = require('./counter.service');

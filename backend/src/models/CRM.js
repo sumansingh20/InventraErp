@@ -66,7 +66,7 @@ leadSchema.index({ company: 1, status: 1 });
 leadSchema.index({ company: 1, assignedTo: 1 });
 leadSchema.index({ company: 1, name: 'text', email: 'text', phone: 'text' });
 
-const Lead = mongoose.model('Lead', leadSchema);
+const Lead = mongoose.models.Lead || mongoose.model('Lead', leadSchema);
 
 // Opportunity
 const opportunitySchema = new Schema({
@@ -110,7 +110,7 @@ const opportunitySchema = new Schema({
 opportunitySchema.index({ company: 1, stage: 1 });
 opportunitySchema.index({ company: 1, customer: 1 });
 
-const Opportunity = mongoose.model('Opportunity', opportunitySchema);
+const Opportunity = mongoose.models.Opportunity || mongoose.model('Opportunity', opportunitySchema);
 
 // Quotation
 const quotationSchema = new Schema({
@@ -158,7 +158,7 @@ const quotationSchema = new Schema({
 
 quotationSchema.index({ company: 1, quotationNumber: 1 }, { unique: true });
 
-const Quotation = mongoose.model('Quotation', quotationSchema);
+const Quotation = mongoose.models.Quotation || mongoose.model('Quotation', quotationSchema);
 
 // Sales Order
 const salesOrderSchema = new Schema({
@@ -224,7 +224,7 @@ salesOrderSchema.index({ company: 1, soNumber: 1 }, { unique: true });
 salesOrderSchema.index({ company: 1, customer: 1 });
 salesOrderSchema.index({ company: 1, status: 1 });
 
-const SalesOrder = mongoose.model('SalesOrder', salesOrderSchema);
+const SalesOrder = mongoose.models.SalesOrder || mongoose.model('SalesOrder', salesOrderSchema);
 
 // CRM Activity Log
 const activitySchema = new Schema({
@@ -262,6 +262,6 @@ const activitySchema = new Schema({
 activitySchema.index({ company: 1, relatedTo: 1, relatedId: 1 });
 activitySchema.index({ company: 1, assignedTo: 1 });
 
-const Activity = mongoose.model('Activity', activitySchema);
+const Activity = mongoose.models.Activity || mongoose.model('Activity', activitySchema);
 
 module.exports = { Lead, Opportunity, Quotation, SalesOrder, Activity };

@@ -549,7 +549,7 @@ async function deductStock(item, companyId, warehouseId, invoiceId, invoiceNumbe
   
   // Update product total stock
   const result = await Inventory.aggregate([
-    { $match: { company: mongoose.Types.ObjectId(companyId), product: mongoose.Types.ObjectId(item.product) } },
+    { $match: { company: new mongoose.Types.ObjectId(companyId), product: new mongoose.Types.ObjectId(item.product) } },
     { $group: { _id: null, total: { $sum: '$quantity' } } }
   ]);
   

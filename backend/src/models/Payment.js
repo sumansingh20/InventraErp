@@ -99,5 +99,5 @@ paymentSchema.index({ company: 1, paymentDate: -1 });
 paymentSchema.index({ company: 1, paymentMode: 1 });
 paymentSchema.index({ transactionId: 1 }, { sparse: true });
 
-const Payment = mongoose.model('Payment', paymentSchema);
+const Payment = mongoose.models.Payment || mongoose.model('Payment', paymentSchema);
 module.exports = Payment;
