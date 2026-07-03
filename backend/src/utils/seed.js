@@ -13,11 +13,11 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const Company = require('../models/Company');
-const { Branch } = require('../models/Branch');
+const Branch = require('../models/Branch');
 const User = require('../models/User');
 const Role = require('../models/Role');
 const Product = require('../models/Product');
-const Category = require('../models/Category');
+const { Category, Unit } = require('../models/Category');
 const Customer = require('../models/Customer');
 const Supplier = require('../models/Supplier');
 const { Inventory } = require('../models/Inventory');
@@ -25,7 +25,7 @@ const Invoice = require('../models/Invoice');
 const { PurchaseOrder } = require('../models/PurchaseOrder');
 const { Employee, Attendance, Payroll } = require('../models/Employee');
 const { Lead, Opportunity } = require('../models/CRM');
-const { Warehouse } = require('../models/Warehouse');
+const Warehouse = require('../models/Warehouse');
 const { BOM, WorkOrder, ProductionRun } = require('../models/Manufacturing');
 const Asset = require('../models/Asset');
 const Contract = require('../models/Contract');
@@ -108,9 +108,9 @@ async function seed() {
   // ── Branches ───────────────────────────────────────────────────────────────
   logger.log('\n🏪 Creating branches...');
   const branchData = [
-    { name: 'Bengaluru HQ', city: 'Bengaluru', state: 'Karnataka', isHeadquarters: true, phone: '+91 80 2345 6789' },
-    { name: 'Mumbai Branch', city: 'Mumbai', state: 'Maharashtra', phone: '+91 22 3456 7890' },
-    { name: 'Delhi Branch', city: 'New Delhi', state: 'Delhi', phone: '+91 11 4567 8901' }
+    { name: 'Bengaluru HQ', code: 'BLR-HQ', city: 'Bengaluru', state: 'Karnataka', isHeadquarters: true, phone: '+91 80 2345 6789' },
+    { name: 'Mumbai Branch', code: 'MUM-01', city: 'Mumbai', state: 'Maharashtra', phone: '+91 22 3456 7890' },
+    { name: 'Delhi Branch', code: 'DEL-01', city: 'New Delhi', state: 'Delhi', phone: '+91 11 4567 8901' }
   ];
   const branches = await Promise.all(branchData.map(b => Branch.findOneAndUpdate(
     { company: companyId, name: b.name },
@@ -144,21 +144,44 @@ async function seed() {
   logger.log(`   ✅ ${Object.keys(roles).length} roles created`);
 
   // ── Users ──────────────────────────────────────────────────────────────────
-  logger.log('\n👥 Creating demo users...');
-  const usersData = [
-    { name: 'Arjun Sharma', email: ADMIN_EMAIL, password: ADMIN_PASS, role: 'admin', isSuperAdmin: false },
-    { name: 'Priya Nair', email: 'manager@inventra.demo', password: 'Manager@123', role: 'manager' },
-    { name: 'Rahul Gupta', email: 'sales@inventra.demo', password: 'Sales@123', role: 'sales' },
-    { name: 'Meera Iyer', email: 'accountant@inventra.demo', password: 'Accountant@123', role: 'accountant' },
-    { name: 'Suresh Kumar', email: 'warehouse@inventra.demo', password: 'Warehouse@123', role: 'warehouse' },
-    { name: 'Divya Patel', email: 'hr@inventra.demo', password: 'HR@123456', role: 'hr' },
-    { name: 'Kiran Reddy', email: 'cashier@inventra.demo', password: 'Cashier@123', role: 'cashier' }
+  logger.log('\n👥 Creating demo users across domains...');
+  const baseUsers = [
+    { name: 'Arjun Sharma', prefix: 'admin', password: ADMIN_PASS, role: 'admin', isSuperAdmin: true },
+    { name: 'Priya Nair', prefix: 'manager', password: 'Manager@123', role: 'manager' },
+    { name: 'Rahul Gupta', prefix: 'sales', password: 'Sales@123', role: 'sales' },
+    { name: 'Meera Iyer', prefix: 'accountant', password: 'Accountant@123', role: 'accountant' },
+    { name: 'Suresh Kumar', prefix: 'warehouse', password: 'Warehouse@123', role: 'warehouse' },
+    { name: 'Divya Patel', prefix: 'hr', password: 'HR@123456', role: 'hr' },
+    { name: 'Kiran Reddy', prefix: 'cashier', password: 'Cashier@123', role: 'cashier' }
   ];
+  const domains = ['inventra.demo', 'inventra.in', 'inventra.com', 'erp.in'];
+  const usersData = [];
+  for (const b of baseUsers) {
+    for (const d of domains) {
+      usersData.push({
+        name: `${b.name} (${d})`,
+        email: `${b.prefix}@${d}`,
+        password: b.password,
+        role: b.role,
+        isSuperAdmin: b.isSuperAdmin || false
+      });
+    }
+  }
+  for (const d of domains) {
+    usersData.push({
+      name: `Inventra Admin (${d})`,
+      email: `inventra@${d}`,
+      password: ADMIN_PASS,
+      role: 'admin',
+      isSuperAdmin: true
+    });
+  }
+
   for (const u of usersData) {
-    const exists = await User.findOne({ email: u.email });
-    if (!exists) {
-      const hashed = await bcrypt.hash(u.password, 12);
-      await User.create({
+    const hashed = await bcrypt.hash(u.password, 12);
+    await User.findOneAndUpdate(
+      { email: u.email },
+      {
         ...u,
         password: hashed,
         company: companyId,
@@ -166,11 +189,12 @@ async function seed() {
         role: roles[u.role]?._id,
         isActive: true,
         isEmailVerified: true
-      });
-    }
+      },
+      { upsert: true, new: true }
+    );
   }
-  logger.log(`   ✅ ${usersData.length} demo users created`);
-  logger.log(`   📧 Admin login: ${ADMIN_EMAIL} / ${ADMIN_PASS}`);
+  logger.log(`   ✅ ${usersData.length} demo users created across all domains`);
+  logger.log(`   📧 Admin logins: admin@inventra.demo / admin@inventra.in / admin@inventra.com / admin@erp.in / inventra@... (${ADMIN_PASS})`);
 
   // ── Warehouses ─────────────────────────────────────────────────────────────
   logger.log('\n🏭 Creating warehouses...');
@@ -193,7 +217,6 @@ async function seed() {
     { name: 'Industrial Parts', slug: 'industrial', hsn: '8481', gstRate: 18 },
     { name: 'Stationery', slug: 'stationery', hsn: '4820', gstRate: 12 }
   ];
-  const Category = require('../models/Category');
   const categories = {};
   for (const c of catsData) {
     const cat = await Category.findOneAndUpdate(
@@ -202,6 +225,18 @@ async function seed() {
       { upsert: true, new: true }
     );
     categories[c.slug] = cat;
+  }
+
+  logger.log('\n📏 Creating units...');
+  const unitNames = ['pcs', 'strip', 'bottle', 'box', 'kg', 'ltr', 'pair', 'unit', 'pack', 'jar', 'bag', 'ream', 'set', 'can', 'meter', 'roll', 'doz'];
+  const units = {};
+  for (const u of unitNames) {
+    const unitDoc = await Unit.findOneAndUpdate(
+      { company: companyId, shortName: u },
+      { name: u.toUpperCase(), shortName: u, company: companyId, isActive: true },
+      { upsert: true, new: true }
+    );
+    units[u] = unitDoc._id;
   }
 
   // ── Products ───────────────────────────────────────────────────────────────
@@ -264,17 +299,19 @@ async function seed() {
       sku: p.sku,
       barcode: `892${String(Math.floor(Math.random() * 1000000000)).padStart(9, '0')}`,
       category: catId,
-      costPrice: p.costPrice,
+      purchasePrice: p.costPrice,
       sellingPrice: p.sellingPrice,
       mrp: Math.round(p.sellingPrice * 1.1),
-      hsn: p.hsn,
+      hsnCode: p.hsn,
       gstRate: p.gstRate,
-      unit: p.unit,
+      unit: units[p.unit] || units['pcs'],
       isActive: true,
       isDeleted: false,
-      reorderPoint: Math.floor(Math.random() * 20) + 5,
+      reorderLevel: Math.floor(Math.random() * 20) + 5,
       maxStock: 500
     });
+    prod.costPrice = p.costPrice;
+    prod.hsn = p.hsn;
     products.push(prod);
 
     // Create inventory record
@@ -286,9 +323,9 @@ async function seed() {
       branch: branches[0]._id,
       quantity: qty,
       reservedQuantity: 0,
-      reorderPoint: prod.reorderPoint,
+      reorderLevel: prod.reorderLevel,
       maxStock: prod.maxStock,
-      unit: p.unit,
+      unit: units[p.unit] || units['pcs'],
       avgCost: p.costPrice
     });
   }
@@ -329,27 +366,30 @@ async function seed() {
   logger.log('\n🧾 Creating sales invoices...');
   const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-  const randItems = () => {
+  const randItems = (isPO = false) => {
     const count = randInt(2, 5);
     const selected = [...products].sort(() => 0.5 - Math.random()).slice(0, count);
     return selected.map(p => {
       const qty = randInt(1, 10);
-      const rate = p.sellingPrice;
+      const rate = isPO ? (p.costPrice || 100) : (p.sellingPrice || 150);
       const discount = 0;
       const taxable = rate * qty - discount;
-      const tax = Math.round(taxable * (p.gstRate / 100));
+      const tax = Math.round(taxable * ((p.gstRate || 0) / 100));
       return {
         product: p._id,
-        name: p.name,
-        sku: p.sku,
-        hsn: p.hsn,
+        name: p.name || 'Product',
+        sku: p.sku || 'SKU-001',
+        hsnCode: p.hsn || '8471',
         quantity: qty,
         unit: p.unit,
-        rate,
+        mrp: p.mrp || rate,
+        sellingPrice: rate,
+        purchasePrice: rate,
         discount,
-        amount: taxable,
-        taxRate: p.gstRate,
-        taxAmount: tax,
+        taxableAmount: taxable,
+        taxRate: p.gstRate || 0,
+        totalTax: tax,
+        subtotal: taxable,
         total: taxable + tax
       };
     });
@@ -357,14 +397,14 @@ async function seed() {
 
   let invoiceCount = 0;
   for (let i = 0; i < 50; i++) {
-    const items = randItems();
-    const subTotal = items.reduce((s, it) => s + it.amount, 0);
-    const totalTax = items.reduce((s, it) => s + it.taxAmount, 0);
+    const items = randItems(false);
+    const subTotal = items.reduce((s, it) => s + (it.subtotal || 0), 0);
+    const totalTax = items.reduce((s, it) => s + (it.totalTax || 0), 0);
     const grandTotal = subTotal + totalTax;
     const daysAgo = randInt(0, 180);
     const invoiceDate = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
     const paidAmount = Math.random() > 0.3 ? grandTotal : Math.random() > 0.5 ? Math.round(grandTotal * 0.5) : 0;
-    const paymentStatus = paidAmount >= grandTotal ? 'paid' : paidAmount > 0 ? 'partial' : 'pending';
+    const paymentStatus = paidAmount >= grandTotal ? 'paid' : paidAmount > 0 ? 'partial' : 'unpaid';
 
     await Invoice.create({
       company: companyId,
@@ -375,15 +415,14 @@ async function seed() {
       invoiceDate,
       dueDate: new Date(invoiceDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       items,
-      subTotal: Math.round(subTotal),
+      subtotal: Math.round(subTotal),
       totalTax: Math.round(totalTax),
-      totalDiscount: 0,
+      discountAmount: 0,
       grandTotal: Math.round(grandTotal),
       paidAmount: Math.round(paidAmount),
-      balanceDue: Math.round(grandTotal - paidAmount),
+      dueAmount: Math.round(grandTotal - paidAmount),
       paymentStatus,
-      status: 'active',
-      currency: 'INR'
+      eInvoiceStatus: 'not_applicable'
     });
     invoiceCount++;
   }
@@ -393,33 +432,29 @@ async function seed() {
   logger.log('\n🛒 Creating purchase orders...');
   let poCount = 0;
   for (let i = 0; i < 20; i++) {
-    const items = randItems().map(it => ({
-      ...it,
-      rate: products.find(p => p._id.equals(it.product))?.costPrice || it.rate
-    }));
-    const subTotal = items.reduce((s, it) => s + it.amount, 0);
-    const totalTax = items.reduce((s, it) => s + it.taxAmount, 0);
+    const items = randItems(true);
+    const subTotal = items.reduce((s, it) => s + (it.subtotal || 0), 0);
+    const totalTax = items.reduce((s, it) => s + (it.totalTax || 0), 0);
     const grandTotal = subTotal + totalTax;
     const daysAgo = randInt(0, 90);
     const orderDate = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
-    const statuses = ['pending', 'approved', 'partially_received', 'completed'];
+    const statuses = ['draft', 'sent', 'confirmed', 'received', 'closed'];
     const status = rand(statuses);
 
     await PurchaseOrder.create({
       company: companyId,
       branch: branches[0]._id,
-      orderNumber: `PO-${String(i + 1001).padStart(5, '0')}`,
+      poNumber: `PO-${String(i + 1001).padStart(5, '0')}`,
       supplier: suppliers[randInt(0, suppliers.length - 1)]._id,
       orderDate,
       expectedDelivery: new Date(orderDate.getTime() + 7 * 24 * 60 * 60 * 1000),
       items,
-      subTotal: Math.round(subTotal),
+      subtotal: Math.round(subTotal),
       totalTax: Math.round(totalTax),
       grandTotal: Math.round(grandTotal),
       status,
-      paymentStatus: status === 'completed' ? 'paid' : 'pending',
-      balanceDue: status === 'completed' ? 0 : Math.round(grandTotal),
-      currency: 'INR'
+      paymentStatus: status === 'closed' ? 'paid' : 'unpaid',
+      dueAmount: status === 'closed' ? 0 : Math.round(grandTotal)
     });
     poCount++;
   }
@@ -566,24 +601,24 @@ async function seed() {
 
   // ── CRM Leads ──────────────────────────────────────────────────────────────
   logger.log('\n🎯 Creating CRM leads...');
-  const leadSources = ['website', 'referral', 'cold_call', 'social_media', 'trade_show', 'inbound'];
-  const leadStatuses = ['new', 'contacted', 'qualified', 'nurturing', 'converted', 'lost'];
+  const leadSources = ['website', 'referral', 'call', 'social_media', 'trade_show', 'other'];
+  const leadStatuses = ['new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost'];
   const leadNames = [
     'Digital Factory Co', 'NextGen Retail', 'Prime Logistics', 'Alpha Healthcare',
     'Beta Manufacturing', 'Gamma Exports', 'Delta Distributors', 'Epsilon Tech',
     'Zeta Wholesale', 'Eta Trading Company'
   ];
 
-  for (const name of leadNames) {
+  for (const compName of leadNames) {
     await Lead.create({
       company: companyId,
-      companyName: name,
-      contactName: `${rand(['Arun', 'Sundar', 'Priya', 'Raj', 'Meena'])} ${rand(['Kumar', 'Sharma', 'Patel', 'Nair', 'Iyer'])}`,
-      contactEmail: `${name.toLowerCase().replace(/ /g, '')}@example.in`,
+      companyName: compName,
+      name: `${rand(['Arun', 'Sundar', 'Priya', 'Raj', 'Meena'])} ${rand(['Kumar', 'Sharma', 'Patel', 'Nair', 'Iyer'])}`,
+      email: `${compName.toLowerCase().replace(/ /g, '')}@example.in`,
       phone: `98${randInt(10000000, 99999999)}`,
       source: rand(leadSources),
       status: rand(leadStatuses),
-      expectedValue: randInt(50000, 2000000),
+      estimatedValue: randInt(50000, 2000000),
       priority: rand(['low', 'medium', 'high']),
       createdAt: new Date(Date.now() - randInt(0, 120) * 24 * 60 * 60 * 1000)
     });

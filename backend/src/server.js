@@ -199,9 +199,11 @@ app.get('/api/health', (req, res) => {
 });
 
 // ─── Frontend SPA Fallback ─────────────────────────────────────────────────────
-app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api')) {
+app.get('*', (req, res, next) => {
+  if (!req.path.startsWith('/api') && !req.path.startsWith('/socket.io')) {
     res.sendFile(path.join(__dirname, '../../frontend/public/index.html'));
+  } else {
+    next();
   }
 });
 
