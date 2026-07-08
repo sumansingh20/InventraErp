@@ -12,9 +12,9 @@ class AppController {
     this.confirmModal = null;
     this.confirmCallback = null;
     this.notifications = [];
-    this._commandItems = [];
     this._commandSelectedIndex = -1;
     this._commandOpen = false;
+    this.workspaceTabs = [];
   }
 
   async init() {
@@ -125,11 +125,56 @@ class AppController {
       if (planT)  planT.textContent  = activeCompany.plan || 'Standard';
       if (logoEl) logoEl.textContent = activeCompany.name.charAt(0).toUpperCase();
     }
+
+    // Apply module guards
+    this._applyModuleGuards(user);
+  }
+
+  _applyModuleGuards(user) {
+    if (user.isSuperAdmin) {
+      document.querySelectorAll('[data-module-guard]').forEach(el => el.style.display = '');
+      return;
+    }
+
+    const perms = user.role?.permissions || [];
+    const moduleMap = {};
+    perms.forEach(p => {
+      moduleMap[p.module] = p.actions;
+    });
+    
+    // User specific overrides
+    (user.permissions || []).forEach(p => {
+      moduleMap[p.module] = p.actions;
+    });
+
+    document.querySelectorAll('[data-module-guard]').forEach(el => {
+      const mod = el.getAttribute('data-module-guard');
+      if (moduleMap[mod] && moduleMap[mod].includes('read')) {
+        el.style.display = '';
+      } else {
+        el.style.display = 'none';
+      }
+    });
   }
 
   /* ── Event Listeners ───────────────────────────────────────── */
   setupListeners() {
-    // ── Route clicks ──────────────────────────────────────────
+    // ── User Profile Dropdown ─────────────────────────────────
+    const profileBtn = document.getElementById('userProfileBtn');
+    const profileMenu = document.getElementById('userProfileMenu');
+    if (profileBtn && profileMenu) {
+      profileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        profileMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', (e) => {
+        if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+          profileMenu.classList.remove('show');
+        }
+      });
+    }
+
+    // ── Topbar Actions ──────────────────────────────────────────
     document.addEventListener('click', e => {
       const link = e.target.closest('[data-route]');
       if (link) {
@@ -542,25 +587,162 @@ class AppController {
 
   updateBreadcrumbs(route) {
     const list = document.getElementById('breadcrumbList');
+    const current = document.getElementById('breadcrumbCurrent');
+
+    // Route → human-readable title map
+    const ROUTE_LABELS = {
+      'dashboard': 'Dashboard',
+      'inventory': 'Inventory',
+      'inventory/products': 'Products',
+      'inventory/categories': 'Categories',
+      'inventory/warehouses': 'Warehouses',
+      'inventory/adjustments': 'Adjustments',
+      'inventory/transfers': 'Transfers',
+      'pos': 'Point of Sale',
+      'pos/terminal': 'POS Terminal',
+      'sales': 'Sales',
+      'sales/invoices': 'Invoices',
+      'sales/customers': 'Customers',
+      'sales/quotations': 'Quotations',
+      'purchase': 'Purchase',
+      'purchase/orders': 'Purchase Orders',
+      'purchase/suppliers': 'Suppliers',
+      'purchase/receiving': 'Receiving',
+      'accounting': 'Accounting',
+      'accounting/ledger': 'Ledger',
+      'accounting/vouchers': 'Vouchers',
+      'accounting/reports': 'Reports',
+      'crm': 'CRM',
+      'crm/leads': 'Leads',
+      'crm/pipeline': 'Pipeline',
+      'hrms': 'HRMS',
+      'hrms/employees': 'Employees',
+      'manufacturing': 'Manufacturing',
+      'manufacturing/work-orders': 'Work Orders',
+      'reports': 'Reports',
+      'reports/sales': 'Sales Reports',
+      'reports/inventory': 'Inventory Reports',
+      'reports/finance': 'Finance Reports',
+      'admin': 'Administration',
+      'admin/users': 'Users & Roles',
+      'admin/branches': 'Branches',
+    };
+
     if (!list) return;
 
-    list.innerHTML = '<li class="breadcrumb-item"><a href="#" data-route="dashboard">Home</a><span class="breadcrumb-separator"><i class="bi bi-chevron-right"></i></span></li>';
-
     const parts = route.split('/');
-    parts.forEach((part, i) => {
-      const isLast = i === parts.length - 1;
-      const title  = part.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-      const li     = document.createElement('li');
-      li.className = `breadcrumb-item${isLast ? ' active' : ''}`;
+    const fullTitle = ROUTE_LABELS[route] || parts[parts.length - 1].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-      if (isLast) {
-        li.textContent = title;
-      } else {
+    // Update topbar page title
+    const topbarTitle = document.getElementById('topbarPageTitle');
+    if (topbarTitle) topbarTitle.textContent = fullTitle;
+
+    // Build breadcrumb DOM
+    list.innerHTML = '';
+
+    // Home crumb
+    const homeLi = document.createElement('li');
+    homeLi.className = 'breadcrumb-item';
+    if (route === 'dashboard') {
+      const span = document.createElement('span');
+      span.className = 'breadcrumb-current';
+      span.id = 'breadcrumbCurrent';
+      span.textContent = 'Dashboard';
+      homeLi.appendChild(span);
+    } else {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.setAttribute('data-route', 'dashboard');
+      a.textContent = 'Home';
+      const sep = document.createElement('span');
+      sep.className = 'breadcrumb-separator';
+      sep.innerHTML = '<i class="bi bi-chevron-right"></i>';
+      homeLi.appendChild(a);
+      homeLi.appendChild(sep);
+    }
+    list.appendChild(homeLi);
+
+    if (route !== 'dashboard') {
+      parts.forEach((part, i) => {
+        const isLast = i === parts.length - 1;
         const subRoute = parts.slice(0, i + 1).join('/');
-        li.innerHTML = `<a href="#" data-route="${subRoute}">${title}</a><span class="breadcrumb-separator"><i class="bi bi-chevron-right"></i></span>`;
+        const label = ROUTE_LABELS[subRoute] || part.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+        const li = document.createElement('li');
+        li.className = 'breadcrumb-item';
+
+        if (isLast) {
+          const span = document.createElement('span');
+          span.className = 'breadcrumb-current';
+          span.id = 'breadcrumbCurrent';
+          span.textContent = label;
+          li.appendChild(span);
+        } else {
+          const a = document.createElement('a');
+          a.href = '#';
+          a.setAttribute('data-route', subRoute);
+          a.textContent = label;
+          const sep = document.createElement('span');
+          sep.className = 'breadcrumb-separator';
+          sep.innerHTML = '<i class="bi bi-chevron-right"></i>';
+          li.appendChild(a);
+          li.appendChild(sep);
+        }
+        list.appendChild(li);
+      });
+    }
+    
+    // Also update workspace tabs with the final resolved title
+    this._syncWorkspaceTabs(route, fullTitle);
+  }
+
+  /* ── Workspace Tabs ────────────────────────────────────────── */
+  _syncWorkspaceTabs(route, title) {
+    const tabsContainer = document.getElementById('workspaceTabs');
+    if (!tabsContainer) return;
+
+    // Check if route already in tabs
+    const existingIndex = this.workspaceTabs.findIndex(t => t.route === route);
+    if (existingIndex === -1) {
+      // Add new tab (max 10)
+      if (this.workspaceTabs.length >= 10) this.workspaceTabs.shift();
+      this.workspaceTabs.push({ route, title });
+    }
+
+    // Render tabs
+    tabsContainer.innerHTML = this.workspaceTabs.map(tab => `
+      <div class="workspace-tab ${tab.route === route ? 'active' : ''}" data-tab-route="${tab.route}">
+        <span onclick="window.app.navigate('${tab.route}')" style="flex:1;">${tab.title}</span>
+        <button class="workspace-tab-close" onclick="window.app.closeWorkspaceTab('${tab.route}')" aria-label="Close tab">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    `).join('');
+    
+    // Auto-scroll to active
+    setTimeout(() => {
+      const activeEl = tabsContainer.querySelector('.workspace-tab.active');
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
-      list.appendChild(li);
-    });
+    }, 50);
+  }
+
+  closeWorkspaceTab(route) {
+    const idx = this.workspaceTabs.findIndex(t => t.route === route);
+    if (idx === -1) return;
+
+    this.workspaceTabs.splice(idx, 1);
+
+    // If we closed the active tab, navigate to the next available tab or dashboard
+    if (this.currentRoute === route) {
+      const nextTab = this.workspaceTabs[idx] || this.workspaceTabs[idx - 1];
+      const nextRoute = nextTab ? nextTab.route : 'dashboard';
+      this.navigate(nextRoute);
+    } else {
+      // Just re-render
+      this._syncWorkspaceTabs(this.currentRoute, document.getElementById('topbarPageTitle')?.textContent || 'Dashboard');
+    }
   }
 
   /* ── Route Rendering ───────────────────────────────────────── */
@@ -882,6 +1064,130 @@ class AppController {
       badge.style.display = '';
     } else {
       badge.style.display = 'none';
+    }
+  }
+
+  /* ── Detail Drawer ────────────────────────────────────────────── */
+  /**
+   * Open the global detail drawer.
+   * @param {object} options
+   *   title      — header title string
+   *   subtitle   — sub-label (record ID, date, etc.)
+   *   bodyHtml   — innerHTML for the drawer body
+   *   footerHtml — innerHTML for the footer (optional)
+   *   showEdit   — show Edit button (optional)
+   *   onEdit     — callback for Edit button (optional)
+   *   size       — 'md' (default) | 'lg'
+   */
+  openDetailDrawer({ title = 'Details', subtitle = '', bodyHtml = '', footerHtml = '', showEdit = false, onEdit = null, size = 'md' } = {}) {
+    const drawer   = document.getElementById('detailDrawer');
+    const backdrop = document.getElementById('detailDrawerBackdrop');
+    if (!drawer) return;
+
+    // Set content
+    const titleEl    = document.getElementById('detailDrawerTitle');
+    const subEl      = document.getElementById('detailDrawerSubtitle');
+    const bodyEl     = document.getElementById('detailDrawerBody');
+    const footerEl   = document.getElementById('detailDrawerFooter');
+    const editBtn    = document.getElementById('detailDrawerEditBtn');
+
+    if (titleEl) titleEl.textContent = title;
+    if (subEl)   subEl.textContent   = subtitle;
+    if (bodyEl)  bodyEl.innerHTML    = bodyHtml;
+
+    if (footerEl) {
+      if (footerHtml) {
+        footerEl.innerHTML    = footerHtml;
+        footerEl.style.display = '';
+      } else {
+        footerEl.style.display = 'none';
+      }
+    }
+
+    if (editBtn) {
+      editBtn.style.display = showEdit ? '' : 'none';
+      editBtn.onclick = onEdit || null;
+    }
+
+    // Size
+    drawer.className = `detail-drawer${size === 'lg' ? ' lg' : ''}`;
+
+    // Open
+    drawer.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+
+    // Wire close
+    if (!this._drawerCloseWired) {
+      this._drawerCloseWired = true;
+      document.getElementById('detailDrawerClose')?.addEventListener('click', () => this.closeDetailDrawer());
+      document.getElementById('detailDrawerBackdrop')?.addEventListener('click', () => this.closeDetailDrawer());
+    }
+
+    // Trap escape
+    this._drawerEscapeHandler = (e) => {
+      if (e.key === 'Escape') this.closeDetailDrawer();
+    };
+    document.addEventListener('keydown', this._drawerEscapeHandler);
+  }
+
+  closeDetailDrawer() {
+    const drawer   = document.getElementById('detailDrawer');
+    const backdrop = document.getElementById('detailDrawerBackdrop');
+    drawer?.classList.remove('open');
+    backdrop?.classList.remove('open');
+    if (this._drawerEscapeHandler) {
+      document.removeEventListener('keydown', this._drawerEscapeHandler);
+      this._drawerEscapeHandler = null;
+    }
+  }
+
+  /**
+   * Open drawer with loading skeleton, then replace with real content.
+   * @param {string} title
+   * @param {Function} loadFn — async function that returns { bodyHtml, footerHtml, subtitle }
+   */
+  async openDetailDrawerAsync(title, loadFn, opts = {}) {
+    this.openDetailDrawer({
+      title,
+      bodyHtml: `
+        <div style="padding:16px 0;">
+          <div class="skeleton" style="height:20px;width:60%;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:14px;width:40%;margin-bottom:24px;"></div>
+          <div class="drawer-field-grid">
+            ${[1,2,3,4,5,6].map(() => `
+              <div class="drawer-field">
+                <div class="skeleton" style="height:12px;width:60%;margin-bottom:6px;"></div>
+                <div class="skeleton" style="height:18px;width:85%;"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `,
+      ...opts,
+    });
+
+    try {
+      const result = await loadFn();
+      const bodyEl = document.getElementById('detailDrawerBody');
+      const footerEl = document.getElementById('detailDrawerFooter');
+      const subEl = document.getElementById('detailDrawerSubtitle');
+
+      if (bodyEl && result.bodyHtml) bodyEl.innerHTML = result.bodyHtml;
+      if (subEl && result.subtitle)   subEl.textContent = result.subtitle;
+      if (footerEl && result.footerHtml) {
+        footerEl.innerHTML = result.footerHtml;
+        footerEl.style.display = '';
+      }
+    } catch (err) {
+      const bodyEl = document.getElementById('detailDrawerBody');
+      if (bodyEl) bodyEl.innerHTML = `
+        <div class="error-state">
+          <div class="error-state-icon"><i class="bi bi-exclamation-triangle"></i></div>
+          <div class="error-state-code">Load Error</div>
+          <div class="error-state-message">${err.message || 'Failed to load details.'}</div>
+          <button class="btn btn-outline-danger btn-sm" onclick="window.app.closeDetailDrawer()">Close</button>
+        </div>
+      `;
     }
   }
 }

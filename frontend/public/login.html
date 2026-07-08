@@ -546,6 +546,41 @@
     .strength-2 { width: 50%; background: hsl(38, 92%, 55%); }
     .strength-3 { width: 75%; background: hsl(38, 92%, 55%); }
     .strength-4 { width: 100%; background: hsl(160, 75%, 48%); }
+
+    /* ── OTP Digit Boxes ── */
+    .otp-digit-box {
+      width: 48px;
+      height: 56px;
+      border-radius: 12px;
+      border: 2px solid hsl(222, 25%, 22%);
+      background: hsl(222, 35%, 10%);
+      color: rgba(255,255,255,0.9);
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      outline: none;
+      caret-color: transparent;
+    }
+
+    .otp-digit-box:focus {
+      border-color: hsl(243, 75%, 65%);
+      box-shadow: 0 0 0 3px hsla(243, 75%, 65%, 0.25);
+      background: hsl(243, 30%, 12%);
+    }
+
+    .otp-digit-box:not(:placeholder-shown) {
+      border-color: hsl(243, 75%, 65%);
+      background: hsl(243, 30%, 12%);
+    }
+
+    /* Shake animation for bad OTP */
+    .otp-error .otp-digit-box {
+      border-color: hsl(350, 85%, 60%);
+      box-shadow: 0 0 0 3px hsla(350, 85%, 60%, 0.2);
+      animation: shake 400ms ease;
+    }
   </style>
 </head>
 <body>
@@ -648,6 +683,7 @@
 
       <!-- ── Login Form ── -->
       <div id="loginSection">
+
         <div class="auth-form-header">
           <div class="auth-form-icon"><i class="bi bi-boxes"></i></div>
           <div class="auth-form-title">Welcome back</div>
@@ -659,7 +695,7 @@
             <label class="auth-label" for="loginEmail">Email Address</label>
             <div class="auth-input-wrap">
               <i class="bi bi-envelope auth-input-icon"></i>
-              <input type="email" id="loginEmail" class="auth-input" placeholder="you@company.com" autocomplete="email" required>
+              <input type="email" id="loginEmail" class="auth-input" placeholder="you@company.com" autocomplete="email" value="admin@erp.in" required>
             </div>
           </div>
 
@@ -670,7 +706,7 @@
             </div>
             <div class="auth-input-wrap">
               <i class="bi bi-lock auth-input-icon"></i>
-              <input type="password" id="loginPassword" class="auth-input" placeholder="••••••••" autocomplete="current-password" required>
+              <input type="password" id="loginPassword" class="auth-input" placeholder="••••••••" autocomplete="current-password" value="Admin@123" required>
               <button type="button" class="auth-eye-btn" onclick="togglePass('loginPassword', this)">
                 <i class="bi bi-eye"></i>
               </button>
@@ -763,8 +799,55 @@
         </form>
       </div>
 
+      <!-- ── OTP / 2FA Form ── -->
+      <div id="otpSection" style="display:none;">
+        <div class="auth-form-header">
+          <div class="auth-form-icon" style="background:linear-gradient(135deg,hsl(243,75%,59%),hsl(262,83%,58%));box-shadow:0 8px 24px rgba(99,102,241,0.4);">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <div class="auth-form-title">Two-factor authentication</div>
+          <div class="auth-form-subtitle">Enter the 6-digit code from your authenticator app</div>
+        </div>
+
+        <form id="otpForm" novalidate>
+          <!-- OTP digit boxes -->
+          <div class="auth-field">
+            <label class="auth-label" style="text-align:center;display:block;">Verification Code</label>
+            <div id="otpBoxes" style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp0">
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp1">
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp2">
+              <div style="display:flex;align-items:center;color:var(--color-text-muted);font-size:18px;padding:0 2px;">—</div>
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp3">
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp4">
+              <input type="text" class="otp-digit-box" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="otp5">
+            </div>
+            <!-- Hidden consolidated field -->
+            <input type="hidden" id="otpCode">
+          </div>
+
+          <div style="text-align:center;margin:12px 0 0;font-size:12px;color:var(--color-text-muted);">
+            <i class="bi bi-clock" style="margin-right:5px;"></i>
+            Code expires in <span id="otpTimer" style="color:var(--color-warning);font-weight:600;">5:00</span>
+          </div>
+
+          <button type="submit" class="auth-btn" id="otpBtn" style="margin-top:24px;">
+            <span class="spinner d-none" id="otpSpinner"></span>
+            <span id="otpBtnText">Verify Code</span>
+            <i class="bi bi-arrow-right" id="otpBtnIcon"></i>
+          </button>
+
+          <div class="auth-bottom" style="text-align:center;margin-top:20px;">
+            <a href="#" class="auth-link" id="toBackFromOtp">
+              <i class="bi bi-arrow-left" style="margin-right:4px;"></i>Back to Sign In
+            </a>
+          </div>
+        </form>
+      </div>
+
       <!-- ── Forgot Password Form ── -->
       <div id="forgotSection" style="display:none;">
+
         <div class="auth-form-header">
           <div class="auth-form-icon" style="background:linear-gradient(135deg,hsl(38,92%,50%),hsl(32,95%,44%));box-shadow:0 8px 24px rgba(245,158,11,0.4);">
             <i class="bi bi-key-fill"></i>
@@ -807,6 +890,7 @@
     login:    document.getElementById('loginSection'),
     register: document.getElementById('registerSection'),
     forgot:   document.getElementById('forgotSection'),
+    otp:      document.getElementById('otpSection'),
   };
 
   function showSection(name) {
@@ -873,18 +957,131 @@
   document.getElementById('toForgotBtn').addEventListener('click', e => { e.preventDefault(); showSection('forgot'); });
   document.getElementById('toLoginFromForgotBtn').addEventListener('click', e => { e.preventDefault(); showSection('login'); });
 
+  /* ── OTP Digit Box Logic ──────────────────────────────────────── */
+  const OTP_IDS = ['otp0','otp1','otp2','otp3','otp4','otp5'];
+  let otpTimerInterval = null;
+
+  function clearOtpBoxes() {
+    OTP_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const hidden = document.getElementById('otpCode');
+    if (hidden) hidden.value = '';
+    // Focus first box
+    setTimeout(() => document.getElementById('otp0')?.focus(), 50);
+  }
+
+  function getOtpValue() {
+    return OTP_IDS.map(id => document.getElementById(id)?.value || '').join('');
+  }
+
+  function startOtpTimer(seconds = 300) {
+    clearInterval(otpTimerInterval);
+    const timerEl = document.getElementById('otpTimer');
+    let remaining = seconds;
+    function tick() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      if (timerEl) timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+      if (remaining <= 60 && timerEl) timerEl.style.color = 'var(--color-danger)';
+      if (remaining <= 0) {
+        clearInterval(otpTimerInterval);
+        if (timerEl) timerEl.textContent = 'Expired';
+        showAlert('Your 2FA code has expired. Please sign in again.');
+        setTimeout(() => showSection('login'), 2000);
+      }
+      remaining--;
+    }
+    tick();
+    otpTimerInterval = setInterval(tick, 1000);
+  }
+
+  // Wire digit boxes
+  OTP_IDS.forEach((id, idx) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !input.value && idx > 0) {
+        document.getElementById(OTP_IDS[idx - 1])?.focus();
+      }
+      if (e.key === 'ArrowLeft' && idx > 0) {
+        e.preventDefault();
+        document.getElementById(OTP_IDS[idx - 1])?.focus();
+      }
+      if (e.key === 'ArrowRight' && idx < OTP_IDS.length - 1) {
+        e.preventDefault();
+        document.getElementById(OTP_IDS[idx + 1])?.focus();
+      }
+    });
+
+    input.addEventListener('input', e => {
+      const val = input.value.replace(/\D/g, '');
+      input.value = val.slice(-1); // Keep only last digit
+      if (val && idx < OTP_IDS.length - 1) {
+        document.getElementById(OTP_IDS[idx + 1])?.focus();
+      }
+      // Update hidden field
+      const hidden = document.getElementById('otpCode');
+      if (hidden) hidden.value = getOtpValue();
+      // Auto-submit when all filled
+      if (getOtpValue().length === 6) {
+        document.getElementById('otpForm')?.requestSubmit();
+      }
+    });
+
+    // Handle paste on any box
+    input.addEventListener('paste', e => {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+      pasted.split('').forEach((ch, i) => {
+        const box = document.getElementById(OTP_IDS[i]);
+        if (box) box.value = ch;
+      });
+      const hidden = document.getElementById('otpCode');
+      if (hidden) hidden.value = pasted;
+      // Focus last filled or last
+      const focusIdx = Math.min(pasted.length, OTP_IDS.length - 1);
+      document.getElementById(OTP_IDS[focusIdx])?.focus();
+      if (pasted.length === 6) {
+        document.getElementById('otpForm')?.requestSubmit();
+      }
+    });
+  });
+
   /* Login */
+  let pending2fa = { email: null, password: null, userId: null };
+
   document.getElementById('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     hideAlert();
+
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
-    if (!email || !password) { shakeForm('loginForm'); showAlert('Please fill in all fields.'); return; }
+
+    if (!email || !password) {
+      shakeForm('loginForm');
+      showAlert('Please fill in all fields.');
+      return;
+    }
+
     setLoading('loginBtn', 'loginSpinner', 'loginBtnIcon', true);
+
     try {
       const res = await window.api.post('/auth/login', { email, password });
+
+      if (res.success && res.requiresTwoFactor) {
+        pending2fa = { email, password, userId: res.userId || null };
+        showSection('otp');
+        clearOtpBoxes();
+        startOtpTimer(300); // 5 min
+        showAlert(res.message || '2FA required. Enter your authenticator code.', 'success');
+        return;
+      }
+
       if (res.success) {
-        window.auth.setSession(res.data.token, res.data.user);
+        window.auth.setSession(res.data.accessToken, res.data.user);
         showAlert('Login successful! Redirecting...', 'success');
         document.getElementById('loginBtnText').textContent = 'Redirecting...';
         setTimeout(() => { window.location.href = '/'; }, 1000);
@@ -901,6 +1098,7 @@
   });
 
   /* Register */
+
   document.getElementById('registerForm').addEventListener('submit', async e => {
     e.preventDefault();
     hideAlert();
@@ -928,6 +1126,53 @@
     } finally {
       setLoading('registerBtn', 'regSpinner', null, false);
     }
+  });
+
+  /* OTP */
+  document.getElementById('otpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    hideAlert();
+
+    const otp = document.getElementById('otpCode').value.trim();
+    if (!otp) {
+      shakeForm('otpForm');
+      showAlert('Please enter your 2FA code.');
+      return;
+    }
+
+    setLoading('otpBtn', 'otpSpinner', 'otpBtnIcon', true);
+
+    try {
+      const email = pending2fa.email;
+      const password = pending2fa.password;
+
+      const res = await window.api.post('/auth/login', { email, password, otp });
+
+      if (res.success && res.data?.accessToken) {
+        window.auth.setSession(res.data.accessToken, res.data.user);
+        showAlert('2FA verified! Redirecting...', 'success');
+        setTimeout(() => { window.location.href = '/'; }, 1000);
+        return;
+      }
+
+      // If backend responds again with requiresTwoFactor (edge), keep showing OTP.
+      if (res.success && res.requiresTwoFactor) {
+        showAlert('2FA verification incomplete. Please try again.');
+        return;
+      }
+
+      showAlert(res.message || '2FA verification failed. Please try again.');
+    } catch (err) {
+      shakeForm('otpForm');
+      showAlert(err.message || '2FA error. Please try again.');
+    } finally {
+      setLoading('otpBtn', 'otpSpinner', 'otpBtnIcon', false);
+    }
+  });
+
+  document.getElementById('toBackFromOtp').addEventListener('click', e => {
+    e.preventDefault();
+    showSection('login');
   });
 
   /* Forgot */

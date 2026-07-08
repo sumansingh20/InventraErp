@@ -453,21 +453,25 @@
 
     <!-- Sidebar Footer: User Profile -->
     <div class="sidebar-footer">
-      <div class="user-profile" id="userProfileArea">
-        <div class="user-avatar" id="userAvatarEl">U</div>
-        <div class="user-info">
-          <span class="user-name-text" id="userNameText">Loading...</span>
-          <span class="user-role-text" id="userRoleText">—</span>
+      <div class="dropdown" style="width: 100%;">
+        <div class="user-profile" id="userProfileBtn" role="button" tabindex="0">
+          <div class="user-avatar" id="userAvatarEl">U</div>
+          <div class="user-info">
+            <span class="user-name-text" id="userNameText">Loading...</span>
+            <span class="user-role-text" id="userRoleText">—</span>
+          </div>
+          <i class="bi bi-chevron-expand" style="color: var(--text-muted); font-size: 14px; margin-left: auto;"></i>
         </div>
-        <div class="user-actions">
-          <a href="/settings.html" class="btn-icon sm" title="Settings" aria-label="Settings">
-            <i class="bi bi-gear-fill"></i>
+        <div class="dropdown-menu" id="userProfileMenu" style="bottom: 100%; top: auto; left: 16px; right: 16px; margin-bottom: 8px;">
+          <a class="dropdown-item" href="#settings">
+            <i class="bi bi-gear"></i> Settings
           </a>
-          <button class="btn-icon sm" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark/light mode">
-            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+          <button class="dropdown-item" id="themeToggleBtn">
+            <i class="bi bi-moon-stars" id="themeIcon"></i> Toggle Theme
           </button>
-          <button class="btn-icon sm" id="logoutBtn" title="Sign out" aria-label="Sign out">
-            <i class="bi bi-box-arrow-right"></i>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item danger" id="logoutBtn">
+            <i class="bi bi-box-arrow-right"></i> Sign Out
           </button>
         </div>
       </div>
@@ -485,12 +489,8 @@
           <i class="bi bi-list"></i>
         </button>
 
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="topbar-breadcrumb">
-          <ol class="breadcrumb" id="breadcrumbList">
-            <li class="breadcrumb-item active">Dashboard</li>
-          </ol>
-        </nav>
+        <!-- Page title shortcut (shows module name) -->
+        <span class="topbar-page-title" id="topbarPageTitle" style="font-size:14px;font-weight:600;color:var(--color-text-primary);margin-left:4px;"></span>
       </div>
 
       <div class="topbar-right">
@@ -550,6 +550,21 @@
       </div>
     </header>
 
+    <!-- Workspace Tabs -->
+    <div class="workspace-tabs" id="workspaceTabs">
+      <!-- Tabs injected by app.js -->
+    </div>
+
+
+    <!-- Breadcrumb Bar -->
+    <nav class="breadcrumb-bar" id="breadcrumbBar" aria-label="Breadcrumb navigation">
+      <ol class="breadcrumb-list" id="breadcrumbList">
+        <li class="breadcrumb-item">
+          <span class="breadcrumb-current" id="breadcrumbCurrent">Dashboard</span>
+        </li>
+      </ol>
+    </nav>
+
     <!-- Page Content -->
     <div class="page-content" id="pageContent">
       <!-- Module pages rendered here -->
@@ -570,6 +585,34 @@
 
   </main>
 
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     GLOBAL DETAIL DRAWER
+     Used by all modules for record detail panels
+     ═══════════════════════════════════════════════════════ -->
+<div class="detail-drawer-backdrop" id="detailDrawerBackdrop"></div>
+<div class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-label="Record Details">
+  <div class="detail-drawer-header">
+    <div class="detail-drawer-title">
+      <h3 id="detailDrawerTitle">Details</h3>
+      <p id="detailDrawerSubtitle"></p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn btn-outline btn-sm" id="detailDrawerEditBtn" style="display:none;">
+        <i class="bi bi-pencil"></i> Edit
+      </button>
+      <button class="detail-drawer-close" id="detailDrawerClose" aria-label="Close detail panel">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+  <div class="detail-drawer-body" id="detailDrawerBody">
+    <!-- Injected by module JS -->
+  </div>
+  <div class="detail-drawer-footer" id="detailDrawerFooter" style="display:none;">
+    <!-- Injected by module JS -->
+  </div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════

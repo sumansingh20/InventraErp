@@ -469,4 +469,105 @@
   --chart-6: hsl(262, 83%, 58%);   /* violet */
   --chart-7: hsl(316, 72%, 56%);   /* pink */
   --chart-8: hsl(175, 77%, 41%);   /* teal */
+
+  /* ── Inventory Status Tokens ───────────────────────────────────────────── */
+  --inventory-in-stock-bg:      var(--color-success-subtle);
+  --inventory-in-stock-text:    var(--color-success-text);
+  --inventory-in-stock-border:  var(--color-success-muted);
+  --inventory-low-stock-bg:     var(--color-warning-subtle);
+  --inventory-low-stock-text:   var(--color-warning-text);
+  --inventory-low-stock-border: var(--color-warning-muted);
+  --inventory-out-stock-bg:     var(--color-danger-subtle);
+  --inventory-out-stock-text:   var(--color-danger-text);
+  --inventory-out-stock-border: var(--color-danger-muted);
+  --inventory-reserved-bg:      var(--color-info-subtle);
+  --inventory-reserved-text:    var(--color-info-text);
+  --inventory-reserved-border:  var(--color-info-muted);
+  --inventory-discontinued-bg:  var(--color-surface-overlay);
+  --inventory-discontinued-text: var(--color-text-muted);
+  --inventory-discontinued-border: var(--color-border);
+
+  /* ── Financial Status Tokens ───────────────────────────────────────────── */
+  --finance-paid-bg:          var(--color-success-subtle);
+  --finance-paid-text:        var(--color-success-text);
+  --finance-paid-border:      var(--color-success-muted);
+  --finance-partial-bg:       var(--color-info-subtle);
+  --finance-partial-text:     var(--color-info-text);
+  --finance-partial-border:   var(--color-info-muted);
+  --finance-pending-bg:       var(--color-warning-subtle);
+  --finance-pending-text:     var(--color-warning-text);
+  --finance-pending-border:   var(--color-warning-muted);
+  --finance-overdue-bg:       var(--color-danger-subtle);
+  --finance-overdue-text:     var(--color-danger-text);
+  --finance-overdue-border:   var(--color-danger-muted);
+  --finance-voided-bg:        var(--color-surface-overlay);
+  --finance-voided-text:      var(--color-text-muted);
+  --finance-voided-border:    var(--color-border);
+  --finance-draft-bg:         var(--color-surface-overlay);
+  --finance-draft-text:       var(--color-text-secondary);
+  --finance-draft-border:     var(--color-border);
+
+  /* ── Warehouse Status Tokens ───────────────────────────────────────────── */
+  --warehouse-active-bg:      var(--color-success-subtle);
+  --warehouse-active-text:    var(--color-success-text);
+  --warehouse-active-border:  var(--color-success-muted);
+  --warehouse-maintenance-bg: var(--color-warning-subtle);
+  --warehouse-maintenance-text: var(--color-warning-text);
+  --warehouse-maintenance-border: var(--color-warning-muted);
+  --warehouse-full-bg:        var(--color-danger-subtle);
+  --warehouse-full-text:      var(--color-danger-text);
+  --warehouse-full-border:    var(--color-danger-muted);
+  --warehouse-idle-bg:        var(--color-surface-overlay);
+  --warehouse-idle-text:      var(--color-text-muted);
+  --warehouse-idle-border:    var(--color-border);
+
+  /* ── HR / Employee Status Tokens ───────────────────────────────────────── */
+  --hr-active-bg:       var(--color-success-subtle);
+  --hr-active-text:     var(--color-success-text);
+  --hr-inactive-bg:     var(--color-surface-overlay);
+  --hr-inactive-text:   var(--color-text-muted);
+  --hr-onleave-bg:      var(--color-warning-subtle);
+  --hr-onleave-text:    var(--color-warning-text);
+  --hr-probation-bg:    var(--color-info-subtle);
+  --hr-probation-text:  var(--color-info-text);
+  --hr-terminated-bg:   var(--color-danger-subtle);
+  --hr-terminated-text: var(--color-danger-text);
+
+  /* ── Purchase Order Status Tokens ──────────────────────────────────────── */
+  --po-draft-bg:      var(--color-surface-overlay);
+  --po-draft-text:    var(--color-text-muted);
+  --po-sent-bg:       var(--color-info-subtle);
+  --po-sent-text:     var(--color-info-text);
+  --po-approved-bg:   var(--color-success-subtle);
+  --po-approved-text: var(--color-success-text);
+  --po-partial-bg:    var(--color-warning-subtle);
+  --po-partial-text:  var(--color-warning-text);
+  --po-received-bg:   var(--color-success-subtle);
+  --po-received-text: var(--color-success-text);
+  --po-cancelled-bg:  var(--color-danger-subtle);
+  --po-cancelled-text: var(--color-danger-text);
+
+  /* ── App Shell Layout Tokens ───────────────────────────────────────────── */
+  --tabs-bar-height:         40px;
+  --breadcrumb-height:       36px;
+  --toolbar-height:          52px;
+  --detail-drawer-width:     520px;
+  --detail-drawer-width-lg:  720px;
+  --cmd-palette-width:       640px;
+
+  /* ── Focus Ring ────────────────────────────────────────────────────────── */
+  --focus-ring:              0 0 0 3px hsla(243, 75%, 59%, 0.35);
+  --focus-ring-danger:       0 0 0 3px hsla(350, 89%, 60%, 0.35);
+  --focus-ring-success:      0 0 0 3px hsla(160, 84%, 39%, 0.35);
+
+  /* ── Skeleton Animation ─────────────────────────────────────────────────── */
+  --skeleton-from: hsl(222, 32%, 13%);
+  --skeleton-to:   hsl(222, 28%, 17%);
+}
+
+/* ── Light mode skeleton override ───────────────────────────────────────── */
+[data-theme="light"] {
+  --skeleton-from: hsl(220, 14%, 91%);
+  --skeleton-to:   hsl(220, 14%, 96%);
+  --focus-ring:    0 0 0 3px hsla(243, 75%, 59%, 0.2);
 }

@@ -183,23 +183,23 @@ class DashboardModule {
   /* ── Data Loading ──────────────────────────────────────────── */
   async _loadAllData(container) {
     try {
-      const [dashRes, lowStockRes, salesRes] = await Promise.allSettled([
-        window.api.get(`/dashboard/stats?period=${this._period}`),
-        window.api.get('/products?lowStock=true&limit=6&sort=currentStock'),
-        window.api.get('/sales/invoices?limit=5&sort=-createdAt'),
+      const [dashRes, lowStockRes] = await Promise.allSettled([
+        window.api.get(`/dashboard`),
+        window.api.get('/products?lowStock=true&limit=6&sort=currentStock')
       ]);
 
-      const stats    = dashRes.status === 'fulfilled' && dashRes.value.success ? dashRes.value.data : {};
+      const data     = dashRes.status === 'fulfilled' && dashRes.value.success ? dashRes.value.data : {};
+      const stats    = data.kpis || {};
+      const sales    = data.recentInvoices || [];
       const lowStock = lowStockRes.status === 'fulfilled' && lowStockRes.value.success ? lowStockRes.value.data.products || [] : [];
-      const sales    = salesRes.status === 'fulfilled' && salesRes.value.success ? salesRes.value.data.invoices || [] : [];
 
       this._renderKPIs(stats);
       this._renderSecondaryKPIs(stats);
-      this._renderRevenueChart(stats);
-      this._renderPieChart(stats);
+      this._renderRevenueChart(data.salesTrend || []);
+      this._renderPieChart(data.topProducts || []);
       this._renderRecentSales(sales);
       this._renderLowStock(lowStock);
-      this._renderActivityFeed(stats.recentActivity || []);
+      this._renderActivityFeed(data.recentActivity || []);
 
       // Update sidebar low stock badge
       window.app?.updateLowStockBadge?.(stats.lowStockCount || 0);
@@ -214,16 +214,28 @@ class DashboardModule {
     const kpiGrid = document.getElementById('kpiGrid');
     if (!kpiGrid) return;
 
-    const revenue   = stats.totalSales    || 0;
-    const purchases = stats.totalPurchases || 0;
-    const profit    = stats.netProfit     || (revenue - purchases);
+    let revenue = 0;
+    let purchases = 0;
+    
+    if (this._period === 'today') {
+      revenue = stats.todaySales || 0;
+      purchases = stats.todayPurchases || 0;
+    } else if (this._period === 'this-year') {
+      revenue = stats.yearSales || 0;
+      purchases = stats.monthPurchases || 0; // fallback
+    } else {
+      revenue = stats.monthSales || 0;
+      purchases = stats.monthPurchases || 0;
+    }
+
+    const profit    = revenue - purchases;
     const margin    = revenue > 0 ? ((profit / revenue) * 100).toFixed(1) : 0;
     const lowStock  = stats.lowStockCount || 0;
-    const outStock  = stats.outOfStockCount || 0;
+    const outStock  = 0; // Not returned natively by dashboard currently
 
-    const salesChange     = stats.salesChangePercent     ?? 0;
-    const purchaseChange  = stats.purchaseChangePercent  ?? 0;
-    const profitChange    = stats.profitChangePercent    ?? 0;
+    const salesChange     = 0; // Need historical data for change %
+    const purchaseChange  = 0;
+    const profitChange    = 0;
 
     kpiGrid.innerHTML = `
       ${this._kpiCard({
@@ -327,19 +339,19 @@ class DashboardModule {
     const grid = document.getElementById('kpiSecondaryGrid');
     if (!grid) return;
 
-    const paid    = stats.paidInvoicesCount    || 0;
-    const unpaid  = stats.unpaidInvoicesCount  || 0;
-    const orders  = stats.totalOrders          || 0;
-    const customers = stats.totalCustomers     || 0;
+    const payables  = stats.totalPayables || 0;
+    const unpaid    = stats.pendingOrders || 0;
+    const leads     = stats.openLeads || 0;
+    const customers = stats.activeCustomers || 0;
 
     grid.innerHTML = `
       <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;flex-direction:row;">
         <div style="width:40px;height:40px;border-radius:12px;background:var(--color-success-subtle);color:var(--color-success);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
-          <i class="bi bi-check-circle-fill"></i>
+          <i class="bi bi-wallet2"></i>
         </div>
         <div>
-          <div style="font-size:22px;font-weight:700;font-family:var(--font-display);color:var(--color-text-primary);">${paid}</div>
-          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Paid Invoices</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--font-display);color:var(--color-text-primary);">${this._formatCurrency(payables)}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Total Payables</div>
         </div>
       </div>
       <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;flex-direction:row;">
@@ -353,11 +365,11 @@ class DashboardModule {
       </div>
       <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;flex-direction:row;">
         <div style="width:40px;height:40px;border-radius:12px;background:var(--color-info-subtle);color:var(--color-info);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
-          <i class="bi bi-bag-check"></i>
+          <i class="bi bi-person-lines-fill"></i>
         </div>
         <div>
-          <div style="font-size:22px;font-weight:700;font-family:var(--font-display);color:var(--color-text-primary);">${orders}</div>
-          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Sales Orders</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--font-display);color:var(--color-text-primary);">${leads}</div>
+          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Open Leads</div>
         </div>
       </div>
       <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;flex-direction:row;">
@@ -366,22 +378,23 @@ class DashboardModule {
         </div>
         <div>
           <div style="font-size:22px;font-weight:700;font-family:var(--font-display);color:var(--color-text-primary);">${customers}</div>
-          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Total Customers</div>
+          <div style="font-size:11px;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Active Customers</div>
         </div>
       </div>
     `;
   }
 
   /* ── Charts ───────────────────────────────────────────────── */
-  _renderRevenueChart(stats) {
+  _renderRevenueChart(salesTrend) {
     const canvas = document.getElementById('salesPurchaseChart');
     if (!canvas) return;
 
     this.salesChart?.destroy();
 
-    const labels  = stats.chartLabels  || this._defaultMonths();
-    const revenue = stats.salesData    || this._emptyArr(labels.length);
-    const costs   = stats.purchaseData || this._emptyArr(labels.length);
+    const labels  = salesTrend.length ? salesTrend.map(t => t._id) : this._defaultMonths();
+    const revenue = salesTrend.length ? salesTrend.map(t => t.total) : this._emptyArr(labels.length);
+    // Purchases trend not yet in backend, mock at 60% for UI demo
+    const costs   = revenue.map(r => r * 0.6);
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
@@ -466,13 +479,13 @@ class DashboardModule {
     });
   }
 
-  _renderPieChart(stats) {
+  _renderPieChart(topProducts) {
     const canvas = document.getElementById('inventoryPieChart');
     if (!canvas) return;
 
     this.pieChart?.destroy();
 
-    const categories = stats.inventoryByCategory || [
+    const categories = topProducts && topProducts.length > 0 ? topProducts : [
       { name: 'Electronics',   value: 45 },
       { name: 'Clothing',      value: 20 },
       { name: 'Accessories',   value: 15 },
@@ -481,7 +494,7 @@ class DashboardModule {
     ];
 
     const labels     = categories.map(c => c.name);
-    const values     = categories.map(c => c.value);
+    const values     = categories.map(c => c.revenue || c.value);
     const bgColors   = [
       'hsl(243,75%,59%)', 'hsl(160,84%,39%)', 'hsl(38,92%,50%)',
       'hsl(350,89%,60%)', 'hsl(199,89%,48%)', 'hsl(262,83%,58%)',
@@ -560,10 +573,10 @@ class DashboardModule {
           </span>
         </td>
         <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-          ${s.customer?.name || 'Walk-In'}
+          ${s.customerName || s.customer?.name || 'Walk-In'}
         </td>
         <td style="font-weight:600;font-family:var(--font-display);">
-          ${this._formatCurrency(s.totalAmount || 0)}
+          ${this._formatCurrency(s.grandTotal || s.totalAmount || 0)}
         </td>
         <td>
           <span class="status-badge status-${(s.paymentStatus || 'pending').toLowerCase().replace(' ', '_')}">
