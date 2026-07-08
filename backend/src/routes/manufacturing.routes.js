@@ -150,7 +150,7 @@ router.post('/work-orders/:id/complete', asyncHandler(async (req, res) => {
     
     // Update product stock
     const result = await Inventory.aggregate([
-      { $match: { company: mongoose.Types.ObjectId(req.companyId), product: mongoose.Types.ObjectId(wo.product.toString()) } },
+      { $match: { company: new mongoose.Types.ObjectId(req.companyId), product: new mongoose.Types.ObjectId(wo.product.toString()) } },
       { $group: { _id: null, total: { $sum: '$quantity' } } }
     ]);
     await Product.findByIdAndUpdate(wo.product, { currentStock: result[0]?.total || 0 });

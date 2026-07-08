@@ -124,4 +124,34 @@ workOrderSchema.index({ company: 1, product: 1 });
 
 const WorkOrder = mongoose.model('WorkOrder', workOrderSchema);
 
-module.exports = { BOM, WorkOrder };
+// Production Run — tracks individual production recording events per work order
+const productionRunSchema = new Schema({
+  company: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
+  workOrder: { type: Schema.Types.ObjectId, ref: 'WorkOrder', required: true },
+  
+  quantityProduced: { type: Number, required: true, min: 0 },
+  wasteQuantity: { type: Number, default: 0, min: 0 },
+  rejectedQuantity: { type: Number, default: 0, min: 0 },
+  
+  laborHours: { type: Number, default: 0 },
+  
+  // Cost captured at time of production
+  materialCost: { type: Number, default: 0 },
+  laborCost: { type: Number, default: 0 },
+  overheadCost: { type: Number, default: 0 },
+  totalCost: { type: Number, default: 0 },
+  
+  date: { type: Date, default: Date.now },
+  
+  notes: String,
+  
+  recordedBy: { type: Schema.Types.ObjectId, ref: 'User' }
+}, { timestamps: true });
+
+productionRunSchema.index({ company: 1, workOrder: 1 });
+productionRunSchema.index({ company: 1, date: -1 });
+
+const ProductionRun = mongoose.model('ProductionRun', productionRunSchema);
+
+module.exports = { BOM, WorkOrder, ProductionRun };
+

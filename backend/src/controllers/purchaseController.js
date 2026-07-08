@@ -120,7 +120,7 @@ exports.createGRN = asyncHandler(async (req, res) => {
         
         // Update product stock
         const result = await Inventory.aggregate([
-          { $match: { company: mongoose.Types.ObjectId(req.companyId), product: mongoose.Types.ObjectId(item.product) } },
+          { $match: { company: new mongoose.Types.ObjectId(req.companyId), product: new mongoose.Types.ObjectId(item.product) } },
           { $group: { _id: null, total: { $sum: '$quantity' } } }
         ]);
         await Product.findByIdAndUpdate(item.product, {

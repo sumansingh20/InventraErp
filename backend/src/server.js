@@ -22,9 +22,9 @@ const rateLimiter = require('./middleware/rateLimiter');
 
 // Route imports
 const authRoutes = require('./routes/auth.routes');
-const { companyRouter: companyRoutes } = require('./routes/company.routes');
-const { branchRouter: branchRoutes } = require('./routes/company.routes');
-const { warehouseRouter: warehouseRoutes } = require('./routes/company.routes');
+const { companyRouter: companyRoutes, branchRouter: branchRoutes } = require('./routes/company.routes');
+const warehouseRoutes = require('./routes/warehouse.routes');
+
 const productRoutes = require('./routes/product.routes');
 const categoryRoutes = require('./routes/category.routes');
 const inventoryRoutes = require('./routes/inventory.routes');
@@ -32,25 +32,31 @@ const purchaseRoutes = require('./routes/purchase.routes');
 const salesRoutes = require('./routes/sales.routes');
 const invoiceRoutes = require('./routes/invoice.routes');
 const { paymentRouter: paymentRoutes } = require('./routes/pos.routes');
+
 const accountingRoutes = require('./routes/accounting.routes');
 const customerRoutes = require('./routes/customer.routes');
 const supplierRoutes = require('./routes/supplier.routes');
 const { posRouter: posRoutes } = require('./routes/pos.routes');
+
 const crmRoutes = require('./routes/crm.routes');
 const hrmsRoutes = require('./routes/hrms.routes');
 const manufacturingRoutes = require('./routes/manufacturing.routes');
-const { reportRouter: reportRoutes } = require('./routes/stubs');
-const { notificationRouter: notificationRoutes } = require('./routes/pos.routes');
+// ─── Now real route implementations ───────────────────────────────────────────
+const reportRoutes = require('./routes/report.routes');
+const notificationRoutes = require('./routes/notification.routes');
+const settingRoutes = require('./routes/setting.routes');
+const expenseRoutes = require('./routes/expense.routes');
+
+const superAdminRoutes = require('./routes/super-admin.routes');
+const documentRoutes = require('./routes/document.routes');
+const serviceRoutes = require('./routes/service.routes');
+
 const uploadRoutes = require('./routes/upload.routes');
-const { superAdminRouter: superAdminRoutes } = require('./routes/pos.routes');
-const { settingRouter: settingRoutes } = require('./routes/stubs');
+
 const dashboardRoutes = require('./routes/dashboard.routes');
 
-const { documentRouter: documentRoutes } = require('./routes/stubs');
-const { serviceRouter: serviceRoutes } = require('./routes/stubs');
-const { expenseRouter: expenseRoutes } = require('./routes/stubs');
-const { gstRouter: gstRoutes } = require('./routes/pos.routes');
 const userRoutes = require('./routes/user.routes');
+
 
 // ─── Phase 2 ECOS Routes ──────────────────────────────────────────────────────
 const automationRoutes = require('./routes/automation.routes');
@@ -117,7 +123,7 @@ app.use(`${API}/auth`, authRoutes);
 app.use(`${API}/super-admin`, superAdminRoutes);
 app.use(`${API}/companies`, companyRoutes);
 app.use(`${API}/branches`, branchRoutes);
-app.use(`${API}/warehouses`, warehouseRoutes);
+app.use(`${API}/warehouses`, warehouseRoutes); // Full warehouse controller (transfers, bins, stock count, analytics)
 app.use(`${API}/products`, productRoutes);
 app.use(`${API}/categories`, categoryRoutes);
 app.use(`${API}/inventory`, inventoryRoutes);
@@ -141,7 +147,8 @@ app.use(`${API}/barcodes`, barcodeRoutes);
 app.use(`${API}/documents`, documentRoutes);
 app.use(`${API}/services`, serviceRoutes);
 app.use(`${API}/expenses`, expenseRoutes);
-app.use(`${API}/gst`, gstRoutes);
+// GST endpoints now available at /api/v1/reports/gst/*
+
 app.use(`${API}/users`, userRoutes);
 
 // ─── Phase 2 ECOS APIs ────────────────────────────────────────────────────────
@@ -154,7 +161,7 @@ app.use(`${API}/assets`, assetRoutes);
 app.use(`${API}/deliveries`, deliveryRoutes);
 
 // ─── Phase 3+ InventraX APIs ────────────────────────────────────────────────────────
-app.use(`${API}/barcode`, barcodeRoutes);
+
 app.use(`${API}/supply-chain`, supplyChainRoutes);
 app.use(`${API}/marketplace`, marketplaceRoutes);
 app.use(`${API}/security`, securityRoutes);
@@ -167,7 +174,7 @@ app.use(`${API}/warehouse-twin`, warehouseTwinRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
-    service: 'Inventra Enterprise ERP',
+    service: 'Inventra ERP X',
     version: '1.0.0',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),

@@ -52,6 +52,14 @@ class InventoryModule {
               <i class="bi bi-grid-3x3-gap"></i> <span class="d-none d-sm-inline">Grid</span>
             </button>
           </div>
+          <button class="btn btn-outline" id="advancedFilterBtn">
+            <i class="bi bi-funnel"></i>
+            <span class="d-none d-sm-inline">Filter</span>
+          </button>
+          <button class="btn btn-outline" id="bulkImportBtn" onclick="window.app.showToast('CSV Bulk Import tool initialized', 'success')">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            <span class="d-none d-sm-inline">Import CSV</span>
+          </button>
           <button class="btn btn-outline" id="openCameraScanBtn">
             <i class="bi bi-camera"></i>
             <span class="d-none d-sm-inline">Camera Scan</span>

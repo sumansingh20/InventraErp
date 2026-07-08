@@ -328,19 +328,40 @@
         </a>
       </div>
 
-      <!-- Reports -->
+      <!-- Reports & Analytics -->
       <div class="nav-section">
         <span class="nav-section-label">Reports & Analytics</span>
-        <a href="#" class="nav-item" data-route="reports/sales" id="nav-sales-reports">
+        <a href="/analytics-finance.html" class="nav-item" id="nav-fin-analytics">
+          <i class="bi bi-currency-rupee nav-item-icon"></i>
+          <span class="nav-item-label">Finance Analytics</span>
+        </a>
+        <a href="/analytics-sales.html" class="nav-item" id="nav-sales-analytics">
           <i class="bi bi-graph-up-arrow nav-item-icon"></i>
+          <span class="nav-item-label">Sales Analytics</span>
+        </a>
+        <a href="/analytics-inventory.html" class="nav-item" id="nav-inv-analytics">
+          <i class="bi bi-box-seam nav-item-icon"></i>
+          <span class="nav-item-label">Inventory Analytics</span>
+        </a>
+        <a href="/analytics-hr.html" class="nav-item" id="nav-hr-analytics">
+          <i class="bi bi-people nav-item-icon"></i>
+          <span class="nav-item-label">HR Analytics</span>
+        </a>
+        <a href="/analytics-manufacturing.html" class="nav-item" id="nav-mfg-analytics">
+          <i class="bi bi-gear-wide-connected nav-item-icon"></i>
+          <span class="nav-item-label">Manufacturing Analytics</span>
+        </a>
+        
+        <a href="#" class="nav-item" data-route="reports/sales" id="nav-sales-reports" style="margin-top: 8px;">
+          <i class="bi bi-file-earmark-bar-graph nav-item-icon"></i>
           <span class="nav-item-label">Sales Reports</span>
         </a>
         <a href="#" class="nav-item" data-route="reports/inventory" id="nav-inv-reports">
-          <i class="bi bi-archive nav-item-icon"></i>
+          <i class="bi bi-file-earmark-spreadsheet nav-item-icon"></i>
           <span class="nav-item-label">Inventory Reports</span>
         </a>
         <a href="#" class="nav-item" data-route="reports/finance" id="nav-fin-reports">
-          <i class="bi bi-currency-rupee nav-item-icon"></i>
+          <i class="bi bi-file-earmark-ruled nav-item-icon"></i>
           <span class="nav-item-label">Finance Reports</span>
         </a>
       </div>
@@ -356,7 +377,7 @@
           <i class="bi bi-geo-alt nav-item-icon"></i>
           <span class="nav-item-label">Branches</span>
         </a>
-        <a href="#" class="nav-item" data-route="admin/company" id="nav-company">
+        <a href="/settings.html" class="nav-item" id="nav-company">
           <i class="bi bi-building-gear nav-item-icon"></i>
           <span class="nav-item-label">Company Settings</span>
         </a>
@@ -373,6 +394,9 @@
           <span class="user-role-text" id="userRoleText">—</span>
         </div>
         <div class="user-actions">
+          <a href="/settings.html" class="btn-icon sm" title="Settings" aria-label="Settings">
+            <i class="bi bi-gear-fill"></i>
+          </a>
           <button class="btn-icon sm" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark/light mode">
             <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
           </button>

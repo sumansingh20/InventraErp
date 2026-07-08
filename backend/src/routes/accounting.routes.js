@@ -8,6 +8,7 @@ const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const { Expense } = require('../models/Notification');
 const counterService = require('../services/counter.service');
+const mongoose = require('mongoose');
 
 const router = express.Router();
 router.use(authenticate);
@@ -111,7 +112,7 @@ router.get('/ledger', asyncHandler(async (req, res) => {
 router.get('/trial-balance', asyncHandler(async (req, res) => {
   const { from, to } = req.query;
   
-  const matchStage = { company: require('mongoose').Types.ObjectId(req.companyId) };
+  const matchStage = { company: new mongoose.Types.ObjectId(req.companyId) };
   if (from || to) {
     matchStage.entryDate = {};
     if (from) matchStage.entryDate.$gte = new Date(from);
@@ -157,7 +158,7 @@ router.get('/profit-loss', asyncHandler(async (req, res) => {
   const summary = await Invoice.aggregate([
     {
       $match: {
-        company: require('mongoose').Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         status: 'active',
         invoiceType: { $in: ['sale', 'pos'] },
         invoiceDate: { $gte: fromDate, $lte: toDate }
@@ -178,7 +179,7 @@ router.get('/profit-loss', asyncHandler(async (req, res) => {
   const expenses = await Expense.aggregate([
     {
       $match: {
-        company: require('mongoose').Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         expenseDate: { $gte: fromDate, $lte: toDate }
       }
     },
@@ -223,7 +224,7 @@ router.get('/balance-sheet', asyncHandler(async (req, res) => {
   const balances = await LedgerEntry.aggregate([
     {
       $match: {
-        company: require('mongoose').Types.ObjectId(req.companyId),
+        company: new mongoose.Types.ObjectId(req.companyId),
         entryDate: { $lte: asOfDate }
       }
     },

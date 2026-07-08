@@ -6,6 +6,7 @@ const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { Lead, Opportunity, Activity } = require('../models/CRM');
 const Customer = require('../models/Customer');
 const counterService = require('../services/counter.service');
+const mongoose = require('mongoose');
 
 const router = express.Router();
 router.use(authenticate);
@@ -26,7 +27,7 @@ router.get('/leads', asyncHandler(async (req, res) => {
   
   // Funnel stats
   const funnel = await Lead.aggregate([
-    { $match: { company: require('mongoose').Types.ObjectId(req.companyId) } },
+    { $match: { company: new mongoose.Types.ObjectId(req.companyId) } },
     { $group: { _id: '$status', count: { $sum: 1 } } }
   ]);
   
@@ -97,7 +98,7 @@ router.get('/opportunities', asyncHandler(async (req, res) => {
   ]);
   
   const pipeline = await Opportunity.aggregate([
-    { $match: { company: require('mongoose').Types.ObjectId(req.companyId) } },
+    { $match: { company: new mongoose.Types.ObjectId(req.companyId) } },
     { $group: { _id: '$stage', count: { $sum: 1 }, value: { $sum: '$expectedRevenue' } } }
   ]);
   

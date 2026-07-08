@@ -176,4 +176,9 @@ const getOnlineUsers = (companyId) => {
   return companyRooms.get(companyId)?.size || 0;
 };
 
-module.exports = { setupSocketIO, emitToCompany, emitToSuperAdmin, emitToWarehouse, getOnlineUsers };
+/**
+ * Get the raw Socket.IO server instance
+ */
+const getIO = () => io;
+
+module.exports = { setupSocketIO, getIO, emitToCompany, emitToSuperAdmin, emitToWarehouse, getOnlineUsers };

@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="description" content="Inventra ERP X — Settings. Configure company profile, integrations, modules, security, and user preferences.">
+  <title>Settings — Inventra ERP X</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/themes.css">
+
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Settings Sidebar */
+    .settings-sidebar {
+      background: var(--surface-1);
+      border-right: 1px solid var(--border-subtle);
+      padding: var(--space-6) 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .settings-sidebar-header {
+      padding: 0 var(--space-4) var(--space-4);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-3);
+    }
+    .settings-sidebar-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .settings-sidebar-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .settings-nav-section {
+      padding: 0 var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+    .settings-nav-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: var(--space-2) var(--space-3);
+      display: block;
+    }
+    .settings-nav-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-lg);
+      font-size: 13px; color: var(--text-secondary);
+      cursor: pointer; text-decoration: none;
+      transition: all 0.15s;
+      border: none; background: none; width: 100%;
+      text-align: left;
+    }
+    .settings-nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+    .settings-nav-item.active { background: var(--primary-10); color: var(--color-primary); font-weight: 600; }
+    .settings-nav-item.active i { color: var(--color-primary); }
+    .settings-nav-item i { font-size: 15px; opacity: 0.7; }
+    .settings-nav-item.active i { opacity: 1; }
+
+    /* Settings Content */
+    .settings-content {
+      padding: var(--space-8);
+      max-width: 900px;
+    }
+
+    .settings-section { display: none; animation: fadeUp 0.3s ease both; }
+    .settings-section.active { display: block; }
+
+    .settings-page-title { font-size: 22px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
+    .settings-page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: var(--space-6); }
+
+    .settings-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-5);
+    }
+    .settings-card-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1); }
+    .settings-card-desc { font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-5); }
+    .settings-divider { border: none; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0; }
+
+    /* Form Fields */
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+    @media (max-width: 640px) { .field-row { grid-template-columns: 1fr; } }
+    .field-group { display: flex; flex-direction: column; gap: var(--space-1); }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .field-input {
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: all 0.15s;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px hsl(243,75%,59%,0.1); }
+    .field-hint { font-size: 11px; color: var(--text-muted); }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .toggle-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .toggle-switch { position: relative; width: 44px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--surface-3); border-radius: 999px;
+      transition: 0.2s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 18px; height: 18px; border-radius: 50%;
+      left: 3px; top: 3px; background: white;
+      transition: 0.2s; box-shadow: var(--shadow-sm);
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--color-primary); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* Module Cards */
+    .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+    @media (max-width: 900px) { .module-grid { grid-template-columns: repeat(2, 1fr); } }
+    .module-card {
+      padding: var(--space-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      background: var(--surface-2);
+      display: flex; flex-direction: column; gap: var(--space-2);
+      transition: all 0.15s;
+    }
+    .module-card:hover { border-color: var(--color-primary); }
+    .module-card.enabled { border-color: hsl(160,84%,39%,0.4); background: hsl(160,84%,39%,0.04); }
+    .module-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .module-icon { font-size: 20px; }
+    .module-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .module-desc { font-size: 11px; color: var(--text-muted); }
+
+    /* Integration Cards */
+    .integration-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      background: var(--surface-2);
+      margin-bottom: var(--space-3);
+    }
+    .integration-left { display: flex; align-items: center; gap: var(--space-3); }
+    .integration-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .integration-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .integration-desc { font-size: 12px; color: var(--text-muted); }
+    .integration-status {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .integration-status.connected { background: hsl(160,84%,39%,0.15); color: var(--color-success); }
+    .integration-status.disconnected { background: var(--surface-3); color: var(--text-muted); }
+    .integration-actions { display: flex; gap: var(--space-2); }
+
+    /* Audit Log */
+    .audit-row {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .audit-row:last-child { border-bottom: none; }
+    .audit-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--color-primary); flex-shrink: 0; margin-top: 5px;
+    }
+    .audit-action { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .audit-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .audit-time { font-size: 11px; color: var(--text-muted); margin-left: auto; flex-shrink: 0; }
+
+    /* Save Button Strip */
+    .save-strip {
+      position: sticky; bottom: 0;
+      background: var(--surface-1);
+      border-top: 1px solid var(--border-subtle);
+      padding: var(--space-3) var(--space-8);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Page Nav */
+    .page-nav {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-6);
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .page-nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .page-nav a:hover { color: var(--text-primary); }
+    .page-nav-sep { color: var(--border-default); font-size: 13px; }
+
+    /* Toast */
+    .toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .toast-msg {
+      background: var(--surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-xl);
+      font-size: 13px;
+      display: flex; align-items: center; gap: var(--space-2);
+      margin-bottom: var(--space-2);
+      animation: slideInRight 0.3s ease;
+    }
+    .toast-msg.success { border-color: hsl(160,84%,39%,0.3); }
+    .toast-msg.error { border-color: hsl(350,89%,60%,0.3); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body>
+
+<!-- Page Nav -->
+<nav class="page-nav">
+  <a href="/"><i class="bi bi-house-fill"></i></a>
+  <span class="page-nav-sep">/</span>
+  <span style="color:var(--text-primary);font-weight:600;font-size:13px;">Settings</span>
+</nav>
+
+<div class="settings-layout">
+  <!-- Settings Sidebar -->
+  <aside class="settings-sidebar">
+    <div class="settings-sidebar-header">
+      <div class="settings-sidebar-title">Settings</div>
+      <div class="settings-sidebar-sub">Configure your workspace</div>
+    </div>
+
+    <div class="settings-nav-section">
+      <span class="settings-nav-label">Company</span>
+      <button class="settings-nav-item active" data-section="company" onclick="switchSection(this,'company')">
+        <i class="bi bi-building-gear"></i> Company Profile
+      </button>
+      <button class="settings-nav-item" data-section="branding" onclick="switchSection(this,'branding')">
+        <i class="bi bi-palette"></i> Branding
+      </button>
+      <button class="settings-nav-item" data-section="tax" onclick="switchSection(this,'tax')">
+        <i class="bi bi-receipt-cutoff"></i> GST & Tax
+      </button>
+    </div>
+
+    <div class="settings-nav-section">
+      <span class="settings-nav-label">System</span>
+      <button class="settings-nav-item" data-section="modules" onclick="switchSection(this,'modules')">
+        <i class="bi bi-grid-3x3-gap"></i> Modules
+      </button>
+      <button class="settings-nav-item" data-section="notifications" onclick="switchSection(this,'notifications')">
+        <i class="bi bi-bell"></i> Notifications
+      </button>
+      <button class="settings-nav-item" data-section="integrations" onclick="switchSection(this,'integrations')">
+        <i class="bi bi-plug"></i> Integrations
+      </button>
+    </div>
+
+    <div class="settings-nav-section">
+      <span class="settings-nav-label">Security</span>
+      <button class="settings-nav-item" data-section="security" onclick="switchSection(this,'security')">
+        <i class="bi bi-shield-check"></i> Security
+      </button>
+      <button class="settings-nav-item" data-section="audit" onclick="switchSection(this,'audit')">
+        <i class="bi bi-journal-text"></i> Audit Logs
+      </button>
+    </div>
+
+    <div class="settings-nav-section">
+      <span class="settings-nav-label">User</span>
+      <button class="settings-nav-item" data-section="preferences" onclick="switchSection(this,'preferences')">
+        <i class="bi bi-person-gear"></i> Preferences
+      </button>
+      <button class="settings-nav-item" data-section="password" onclick="switchSection(this,'password')">
+        <i class="bi bi-key"></i> Password
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div>
+    <div class="settings-content">
+
+      <!-- Company Profile -->
+      <div class="settings-section active" id="section-company">
+        <div class="settings-page-title">Company Profile</div>
+        <div class="settings-page-sub">Manage your company's legal and contact information</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Basic Information</div>
+          <div class="settings-card-desc">Your company's identity across all documents</div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Company Name *</label>
+              <input type="text" class="field-input" id="companyName" placeholder="Inventra Demo Corp">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Legal Name</label>
+              <input type="text" class="field-input" id="companyLegal" placeholder="Inventra Demo Corporation Pvt. Ltd.">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Email</label>
+              <input type="email" class="field-input" id="companyEmail" placeholder="admin@company.in">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Phone</label>
+              <input type="tel" class="field-input" id="companyPhone" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Website</label>
+              <input type="url" class="field-input" id="companyWebsite" placeholder="https://company.in">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Currency</label>
+              <select class="field-input" id="companyCurrency">
+                <option value="INR">₹ INR — Indian Rupee</option>
+                <option value="USD">$ USD — US Dollar</option>
+                <option value="EUR">€ EUR — Euro</option>
+                <option value="GBP">£ GBP — British Pound</option>
+                <option value="AED">د.إ AED — UAE Dirham</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Tax Information</div>
+          <div class="settings-card-desc">GST and statutory identification numbers</div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">GSTIN</label>
+              <input type="text" class="field-input" id="companyGstin" placeholder="22AAAAA0000A1Z5" maxlength="15" style="text-transform:uppercase;">
+              <span class="field-hint">15-digit GST Identification Number</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label">PAN</label>
+              <input type="text" class="field-input" id="companyPan" placeholder="AAAAA0000A" maxlength="10" style="text-transform:uppercase;">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">TAN</label>
+              <input type="text" class="field-input" id="companyTan" placeholder="AAAA00000A" maxlength="10" style="text-transform:uppercase;">
+            </div>
+            <div class="field-group">
+              <label class="field-label">CIN</label>
+              <input type="text" class="field-input" id="companyCin" placeholder="U74999KA2020PTC123456">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Fiscal Year Start</label>
+              <select class="field-input" id="companyFYStart">
+                <option value="4">April (Indian FY: Apr–Mar)</option>
+                <option value="1">January (Calendar Year)</option>
+                <option value="7">July</option>
+                <option value="10">October</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Timezone</label>
+              <select class="field-input" id="companyTimezone">
+                <option value="Asia/Kolkata">IST — India Standard Time (+5:30)</option>
+                <option value="Asia/Dubai">GST — Gulf Standard Time (+4:00)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modules -->
+      <div class="settings-section" id="section-modules">
+        <div class="settings-page-title">Modules</div>
+        <div class="settings-page-sub">Enable or disable ERP modules for your company</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Active Modules</div>
+          <div class="settings-card-desc">Enabled modules are accessible to all users with appropriate roles</div>
+          <div class="module-grid" id="moduleGrid"><!-- Populated by JS --></div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-section" id="section-notifications">
+        <div class="settings-page-title">Notifications</div>
+        <div class="settings-page-sub">Configure how and when you receive alerts</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Notification Channels</div>
+          <div class="settings-card-desc">Control delivery methods for system alerts</div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Email Notifications</div><div class="toggle-hint">Receive alerts via email</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifEmail" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">In-app Notifications</div><div class="toggle-hint">Real-time push notifications in the app</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifPush" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">SMS Notifications</div><div class="toggle-hint">Requires SMS gateway integration</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifSms"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">WhatsApp Alerts</div><div class="toggle-hint">Requires WhatsApp Business API</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifWhatsapp"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Alert Types</div>
+          <div class="settings-card-desc">Choose which business events trigger notifications</div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Low Stock Alerts</div><div class="toggle-hint">When product quantity falls below reorder point</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifLowStock" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Order Approvals</div><div class="toggle-hint">When purchase orders require approval</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifOrderApproval" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Payment Due Reminders</div><div class="toggle-hint">When invoices are past due date</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifPaymentDue" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Leave Requests</div><div class="toggle-hint">When employees apply for leave</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifLeave" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Security Alerts</div><div class="toggle-hint">New device logins and suspicious activity</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="notifSecurity" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrations -->
+      <div class="settings-section" id="section-integrations">
+        <div class="settings-page-title">Integrations</div>
+        <div class="settings-page-sub">Connect external services and APIs to enhance functionality</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Connector Hub</div>
+          <div class="settings-card-desc">Manage API connections to third-party platforms</div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">💳</div>
+              <div>
+                <div class="integration-name">Razorpay</div>
+                <div class="integration-desc">Accept online payments, UPI, and EMI</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status disconnected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Not configured</span>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('razorpay')">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">📱</div>
+              <div>
+                <div class="integration-name">SMS Gateway (Twilio / MSG91)</div>
+                <div class="integration-desc">Send OTPs, alerts, and promotional SMS</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status disconnected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Not configured</span>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('sms')">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">📧</div>
+              <div>
+                <div class="integration-name">Email SMTP / SendGrid</div>
+                <div class="integration-desc">Transactional email delivery for invoices and alerts</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status connected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Connected</span>
+              <button class="btn btn-outline btn-sm" onclick="testIntegration('email')">Test</button>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('email')">Edit</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">🏛️</div>
+              <div>
+                <div class="integration-name">GST Portal (GSTN)</div>
+                <div class="integration-desc">Auto-file GSTR-1, reconcile ITC, e-invoicing</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status disconnected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Not configured</span>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('gst')">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">💬</div>
+              <div>
+                <div class="integration-name">WhatsApp Business API</div>
+                <div class="integration-desc">Send invoices, order confirmations, and alerts via WhatsApp</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status disconnected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Not configured</span>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('whatsapp')">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-left">
+              <div class="integration-icon">🛒</div>
+              <div>
+                <div class="integration-name">E-Commerce (Shopify / WooCommerce)</div>
+                <div class="integration-desc">Sync orders, inventory, and customers</div>
+              </div>
+            </div>
+            <div class="integration-actions">
+              <span class="integration-status disconnected"><i class="bi bi-circle-fill" style="font-size:7px;"></i> Not configured</span>
+              <button class="btn btn-outline btn-sm" onclick="configureIntegration('ecommerce')">Configure</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="settings-section" id="section-security">
+        <div class="settings-page-title">Security</div>
+        <div class="settings-page-sub">Protect your account and company data</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Authentication</div>
+          <div class="settings-card-desc">Control how users log in and authenticate</div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Require Two-Factor Authentication</div><div class="toggle-hint">All users must enable 2FA to access the system</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="sec2FA"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Session Timeout</div><div class="toggle-hint">Auto-logout after inactivity</div></div>
+            <select class="field-input" style="width:auto;" id="secTimeout">
+              <option value="60">1 hour</option>
+              <option value="240">4 hours</option>
+              <option value="480" selected>8 hours</option>
+              <option value="1440">24 hours</option>
+              <option value="0">Never</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Password Policy</div>
+          <div class="settings-card-desc">Enforce strong passwords for all users</div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Minimum Length</label>
+              <input type="number" class="field-input" id="secPwdLength" value="8" min="6" max="32">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Password Expiry (days)</label>
+              <input type="number" class="field-input" id="secPwdExpiry" value="90" min="0" max="365">
+              <span class="field-hint">Set 0 to never expire</span>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Require Numbers</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="secPwdNumbers" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Require Special Characters</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="secPwdSymbols"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Logs -->
+      <div class="settings-section" id="section-audit">
+        <div class="settings-page-title">Audit Logs</div>
+        <div class="settings-page-sub">Track all user actions and system changes</div>
+
+        <div class="settings-card">
+          <div class="settings-card-header" style="margin-bottom:var(--space-4);display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="settings-card-title">Recent Activity</div>
+              <div class="settings-card-desc">Last 50 system events</div>
+            </div>
+            <div style="display:flex;gap:var(--space-2);">
+              <select class="field-input" id="auditModule" onchange="loadAuditLogs()" style="font-size:12px;padding:6px 12px;">
+                <option value="">All Modules</option>
+                <option value="Invoice">Sales</option>
+                <option value="Inventory">Inventory</option>
+                <option value="Employee">HR</option>
+                <option value="Settings">Settings</option>
+              </select>
+            </div>
+          </div>
+          <div id="auditLogList">
+            <div style="text-align:center;padding:32px;color:var(--text-muted);">
+              <i class="bi bi-journal-text" style="font-size:32px;opacity:0.3;display:block;margin-bottom:8px;"></i>
+              Click "Load Audit Logs" to view activity
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="margin-top:var(--space-3);" onclick="loadAuditLogs()">
+            <i class="bi bi-arrow-clockwise"></i> Load Audit Logs
+          </button>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="settings-section" id="section-preferences">
+        <div class="settings-page-title">User Preferences</div>
+        <div class="settings-page-sub">Personalize your Inventra experience</div>
+
+        <div class="settings-card">
+          <div class="settings-card-title">Appearance</div>
+          <div class="settings-card-desc">Control how the application looks for you</div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Theme</label>
+              <select class="field-input" id="prefTheme" onchange="applyTheme(this.value)">
+                <option value="dark">Dark Mode</option>
+                <option value="light">Light Mode</option>
+                <option value="system">Follow System</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Language</label>
+              <select class="field-input" id="prefLanguage">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Compact Mode</div><div class="toggle-hint">Reduce padding for more information density</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="prefCompact"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Animations</div><div class="toggle-hint">Enable smooth transitions and micro-animations</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="prefAnimations" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="settings-section" id="section-password">
+        <div class="settings-page-title">Change Password</div>
+        <div class="settings-page-sub">Update your account password</div>
+        <div class="settings-card" style="max-width:480px;">
+          <div class="field-group" style="margin-bottom:var(--space-4);">
+            <label class="field-label">Current Password *</label>
+            <input type="password" class="field-input" id="pwdCurrent" placeholder="Enter current password">
+          </div>
+          <div class="field-group" style="margin-bottom:var(--space-4);">
+            <label class="field-label">New Password *</label>
+            <input type="password" class="field-input" id="pwdNew" placeholder="Min 8 characters">
+          </div>
+          <div class="field-group" style="margin-bottom:var(--space-5);">
+            <label class="field-label">Confirm New Password *</label>
+            <input type="password" class="field-input" id="pwdConfirm" placeholder="Repeat new password">
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()">
+            <i class="bi bi-shield-lock"></i> Update Password
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Save Strip -->
+    <div class="save-strip">
+      <span style="font-size:12px;color:var(--text-muted);" id="saveStatus">No unsaved changes</span>
+      <div style="display:flex;gap:var(--space-2);">
+        <button class="btn btn-outline" onclick="discardChanges()">Discard</button>
+        <button class="btn btn-primary" onclick="saveSettings()">
+          <i class="bi bi-check2"></i> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Integration Modal -->
+<div id="integrationModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9998;display:none;align-items:center;justify-content:center;">
+  <div style="background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-2xl);padding:var(--space-6);width:480px;max-width:90vw;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+      <h4 id="integModalTitle" style="font-size:16px;font-weight:700;margin:0;">Configure Integration</h4>
+      <button class="btn-icon" onclick="closeIntegrationModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="integModalBody"><!-- Dynamic content --></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+// Alias: settings.html uses API.get/put/post; api.js exports as window.api
+const API = window.api;
+
+const settings = {
+
+  currentSection: 'company',
+  companyData: null,
+  systemData: null,
+
+  modules: [
+    { key: 'pos', name: 'Point of Sale', icon: '🖥️', desc: 'Retail billing and cash management' },
+    { key: 'inventory', name: 'Inventory', icon: '📦', desc: 'Stock tracking and management' },
+    { key: 'sales', name: 'Sales', icon: '💼', desc: 'Invoicing and order management' },
+    { key: 'purchase', name: 'Purchase', icon: '🛒', desc: 'Purchase orders and GRN' },
+    { key: 'accounting', name: 'Accounting', icon: '📊', desc: 'Ledger and financial reports' },
+    { key: 'hrms', name: 'HR & Payroll', icon: '👥', desc: 'Employees, attendance, payroll' },
+    { key: 'crm', name: 'CRM', icon: '🎯', desc: 'Leads and opportunities' },
+    { key: 'manufacturing', name: 'Manufacturing', icon: '⚙️', desc: 'BOM and work orders' },
+    { key: 'warehouse', name: 'Warehouse', icon: '🏭', desc: 'Multi-location inventory' },
+    { key: 'delivery', name: 'Delivery', icon: '🚚', desc: 'Delivery tracking' },
+    { key: 'assetManagement', name: 'Assets', icon: '🏗️', desc: 'Fixed asset register' },
+    { key: 'gst', name: 'GST', icon: '🏛️', desc: 'GSTR-1, GSTR-2, HSN summary' }
+  ],
+
+  async init() {
+    const token = localStorage.getItem('inventra_token');
+    if (!token) { window.location.href = '/login.html'; return; }
+    await this.loadCompanySettings();
+    await this.loadSystemSettings();
+    this.renderModules();
+    // Load theme from localStorage
+    const theme = localStorage.getItem('inventra_theme') || 'dark';
+    document.getElementById('prefTheme').value = theme;
+  },
+
+  async loadCompanySettings() {
+    try {
+      const data = await API.get('/api/v1/settings/company');
+      if (data.success) {
+        this.companyData = data.data;
+        this.populateCompanyForm(data.data);
+      }
+    } catch (e) { console.warn('Company settings load failed:', e); }
+  },
+
+  async loadSystemSettings() {
+    try {
+      const data = await API.get('/api/v1/settings/system');
+      if (data.success) {
+        this.systemData = data.data;
+        this.populateSystemForm(data.data);
+      }
+    } catch (e) { console.warn('System settings load failed:', e); }
+  },
+
+  populateCompanyForm(c) {
+    if (!c) return;
+    const set = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+    set('companyName', c.name);
+    set('companyLegal', c.legalName);
+    set('companyEmail', c.email);
+    set('companyPhone', c.phone);
+    set('companyWebsite', c.website);
+    set('companyCurrency', c.currency || 'INR');
+    set('companyGstin', c.gstin);
+    set('companyPan', c.pan);
+    set('companyTan', c.tan);
+    set('companyCin', c.cin);
+    set('companyFYStart', c.fiscalYearStart || 4);
+    set('companyTimezone', c.timezone || 'Asia/Kolkata');
+  },
+
+  populateSystemForm(s) {
+    if (!s) return;
+    const chk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+    // Notifications
+    if (s.notifications) {
+      chk('notifEmail', s.notifications.email);
+      chk('notifPush', s.notifications.push);
+      chk('notifSms', s.notifications.sms);
+      chk('notifLowStock', s.notifications.lowStock);
+      chk('notifOrderApproval', s.notifications.orderApproval);
+      chk('notifPaymentDue', s.notifications.paymentDue);
+      chk('notifLeave', s.notifications.leaveApproval);
+    }
+    // Security
+    if (s.security) {
+      chk('sec2FA', s.security.twoFactorRequired);
+      const el = document.getElementById('secTimeout');
+      if (el) el.value = s.security.sessionTimeout || 480;
+    }
+  },
+
+  renderModules() {
+    const enabledModules = this.systemData?.modules || {};
+    document.getElementById('moduleGrid').innerHTML = this.modules.map(m => `
+      <div class="module-card ${enabledModules[m.key] !== false ? 'enabled' : ''}">
+        <div class="module-card-top">
+          <span class="module-icon">${m.icon}</span>
+          <label class="toggle-switch">
+            <input type="checkbox" data-module="${m.key}" ${enabledModules[m.key] !== false ? 'checked' : ''} onchange="settings.toggleModule(this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="module-name">${m.name}</div>
+        <div class="module-desc">${m.desc}</div>
+      </div>
+    `).join('');
+  },
+
+  toggleModule(checkbox) {
+    const key = checkbox.dataset.module;
+    const card = checkbox.closest('.module-card');
+    if (checkbox.checked) card.classList.add('enabled');
+    else card.classList.remove('enabled');
+    this.markDirty();
+  },
+
+  markDirty() {
+    document.getElementById('saveStatus').textContent = '● Unsaved changes';
+    document.getElementById('saveStatus').style.color = 'var(--color-warning)';
+  },
+
+  async saveSettings() {
+    try {
+      const section = this.currentSection;
+      if (section === 'company') {
+        await API.put('/api/v1/settings/company', {
+          name: document.getElementById('companyName').value,
+          legalName: document.getElementById('companyLegal').value,
+          email: document.getElementById('companyEmail').value,
+          phone: document.getElementById('companyPhone').value,
+          website: document.getElementById('companyWebsite').value,
+          currency: document.getElementById('companyCurrency').value,
+          gstin: document.getElementById('companyGstin').value,
+          pan: document.getElementById('companyPan').value,
+          tan: document.getElementById('companyTan').value,
+          cin: document.getElementById('companyCin').value,
+          fiscalYearStart: parseInt(document.getElementById('companyFYStart').value),
+          timezone: document.getElementById('companyTimezone').value
+        });
+      } else if (section === 'notifications') {
+        await API.put('/api/v1/settings/system', {
+          notifications: {
+            email: document.getElementById('notifEmail').checked,
+            push: document.getElementById('notifPush').checked,
+            sms: document.getElementById('notifSms').checked,
+            lowStock: document.getElementById('notifLowStock').checked,
+            orderApproval: document.getElementById('notifOrderApproval').checked,
+            paymentDue: document.getElementById('notifPaymentDue').checked,
+            leaveApproval: document.getElementById('notifLeave').checked
+          }
+        });
+      } else if (section === 'modules') {
+        const modules = {};
+        document.querySelectorAll('[data-module]').forEach(cb => { modules[cb.dataset.module] = cb.checked; });
+        await API.put('/api/v1/settings/system', { modules });
+      }
+      showToast('Settings saved successfully', 'success');
+      document.getElementById('saveStatus').textContent = 'All changes saved';
+      document.getElementById('saveStatus').style.color = 'var(--color-success)';
+    } catch (err) {
+      showToast('Failed to save: ' + err.message, 'error');
+    }
+  }
+};
+
+function switchSection(btn, section) {
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`section-${section}`).classList.add('active');
+  settings.currentSection = section;
+
+  if (section === 'audit') loadAuditLogs();
+}
+
+async function loadAuditLogs() {
+  const module = document.getElementById('auditModule')?.value || '';
+  const container = document.getElementById('auditLogList');
+  container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">Loading...</div>';
+  try {
+    const data = await API.get(`/api/v1/settings/audit-logs?limit=20${module ? '&module='+module : ''}`);
+    if (data.success && data.data.length) {
+      container.innerHTML = data.data.map(log => `
+        <div class="audit-row">
+          <div class="audit-dot"></div>
+          <div>
+            <div class="audit-action">${log.userName || 'System'} ${log.action?.toLowerCase() || 'accessed'} ${log.module}</div>
+            <div class="audit-meta">${log.entityName || ''} • ${log.ip || ''}</div>
+          </div>
+          <div class="audit-time">${new Date(log.createdAt).toLocaleString()}</div>
+        </div>
+      `).join('');
+    } else {
+      container.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);">No audit logs found</div>';
+    }
+  } catch(e) {
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--color-danger);">Failed to load audit logs</div>';
+  }
+}
+
+async function testIntegration(type) {
+  try {
+    const data = await API.post(`/api/v1/settings/integrations/${type}/test`, {});
+    showToast(data.message, data.success ? 'success' : 'error');
+  } catch(e) { showToast('Test failed: ' + e.message, 'error'); }
+}
+
+function configureIntegration(type) {
+  const configs = {
+    razorpay: `<div class="field-group" style="margin-bottom:16px;"><label class="field-label">Key ID</label><input type="text" class="field-input" placeholder="rzp_live_xxxxxxxxxx"></div><div class="field-group" style="margin-bottom:16px;"><label class="field-label">Key Secret</label><input type="password" class="field-input" placeholder="Enter secret key"></div><div class="field-group" style="margin-bottom:16px;"><label class="field-label">Mode</label><select class="field-input"><option>test</option><option>live</option></select></div>`,
+    sms: `<div class="field-group" style="margin-bottom:16px;"><label class="field-label">Provider</label><select class="field-input"><option>Twilio</option><option>MSG91</option><option>TextLocal</option></select></div><div class="field-group" style="margin-bottom:16px;"><label class="field-label">API Key / SID</label><input type="text" class="field-input" placeholder="API key"></div>`,
+    email: `<div class="field-group" style="margin-bottom:16px;"><label class="field-label">SMTP Host</label><input type="text" class="field-input" placeholder="smtp.gmail.com"></div><div class="field-group" style="margin-bottom:16px;"><label class="field-label">Port</label><input type="number" class="field-input" value="587"></div><div class="field-group" style="margin-bottom:16px;"><label class="field-label">Username</label><input type="text" class="field-input" placeholder="your@email.com"></div>`,
+    gst: `<p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">GST Portal integration requires your GSTN credentials. These are stored encrypted and used only for filing returns.</p><div class="field-group" style="margin-bottom:16px;"><label class="field-label">GSTIN Username</label><input type="text" class="field-input" placeholder="Enter GST portal username"></div>`,
+    default: `<p style="font-size:13px;color:var(--text-muted);">Configuration for this integration coming soon. Contact support for enterprise setup assistance.</p>`
+  };
+
+  const names = { razorpay: 'Razorpay', sms: 'SMS Gateway', email: 'Email SMTP', gst: 'GST Portal', whatsapp: 'WhatsApp', ecommerce: 'E-Commerce' };
+  document.getElementById('integModalTitle').textContent = `Configure ${names[type] || type}`;
+  document.getElementById('integModalBody').innerHTML = (configs[type] || configs.default) + `<div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-outline" onclick="closeIntegrationModal()">Cancel</button><button class="btn btn-primary">Save Configuration</button></div>`;
+  document.getElementById('integrationModal').style.display = 'flex';
+}
+function closeIntegrationModal() { document.getElementById('integrationModal').style.display = 'none'; }
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme === 'system'
+    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : theme);
+  localStorage.setItem('inventra_theme', theme);
+}
+
+async function changePassword() {
+  const curr = document.getElementById('pwdCurrent').value;
+  const newPwd = document.getElementById('pwdNew').value;
+  const conf = document.getElementById('pwdConfirm').value;
+  if (!curr || !newPwd || !conf) { showToast('All fields required', 'error'); return; }
+  if (newPwd !== conf) { showToast('Passwords do not match', 'error'); return; }
+  if (newPwd.length < 8) { showToast('Password must be at least 8 characters', 'error'); return; }
+  try {
+    await API.post('/api/v1/auth/change-password', { currentPassword: curr, newPassword: newPwd });
+    showToast('Password updated successfully', 'success');
+    ['pwdCurrent','pwdNew','pwdConfirm'].forEach(id => document.getElementById(id).value = '');
+  } catch(e) { showToast(e.message || 'Failed to update password', 'error'); }
+}
+
+function discardChanges() {
+  settings.loadCompanySettings().then(() => settings.loadSystemSettings());
+  document.getElementById('saveStatus').textContent = 'Changes discarded';
+}
+
+async function saveSettings() { await settings.saveSettings(); }
+
+function showToast(msg, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast-msg ${type}`;
+  const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+  toast.innerHTML = `${icon} <span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+window.addEventListener('DOMContentLoaded', () => settings.init());
+
+// Mark dirty on any input change
+document.addEventListener('change', () => settings.markDirty());
+document.addEventListener('input', () => settings.markDirty());
+</script>
+</body>
+</html>

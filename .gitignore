@@ -35,3 +35,4 @@ backend/logs/
 .Trashes
 ehthumbs.db
 Thumbs.db
+.vercel

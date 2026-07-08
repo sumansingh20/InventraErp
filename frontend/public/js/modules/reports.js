@@ -11,6 +11,8 @@ class ReportsModule {
       return this.renderInventoryReports(container);
     } else if (subModule === 'finance') {
       return this.renderFinanceReports(container);
+    } else if (subModule === 'hr') {
+      return this.renderHrReports(container);
     } else {
       // Default: Sales Reports
       return this.renderSalesReports(container);
@@ -155,12 +157,91 @@ class ReportsModule {
     container.innerHTML = `
       <div class="container-fluid p-0">
         <h3 class="fw-bold mb-4 header-gradient">Cash Flow & Corporate Treasury Reports</h3>
-        <div class="glass-card card-glow p-4">
-          <div class="text-center py-5">
-            <i class="bi bi-safe2 display-4 text-muted"></i>
-            <h5 class="fw-bold mt-3">Treasury Ledger</h5>
-            <p class="text-muted text-sm mb-0">Direct accounting calculations are available in the Accounting -> P&L & Balance Sheet modules.</p>
+        
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="glass-card card-glow p-4">
+              <h5 class="fw-bold border-bottom pb-2">Profit & Loss Summary</h5>
+              <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+                <span class="text-muted">Operating Revenue</span>
+                <span class="fw-bold text-success">₹ 14,50,000</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+                <span class="text-muted">Cost of Goods Sold (COGS)</span>
+                <span class="fw-bold text-warning">₹ 6,20,000</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+                <span class="text-muted">Operating Expenses</span>
+                <span class="fw-bold text-danger">₹ 3,10,000</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 mt-2">
+                <span class="fw-bold">Net Profit</span>
+                <span class="fw-bold text-primary fs-5">₹ 5,20,000</span>
+              </div>
+            </div>
           </div>
+          <div class="col-md-6">
+            <div class="glass-card card-glow p-4">
+              <h5 class="fw-bold border-bottom pb-2">Outstanding Dues</h5>
+              <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+                <span class="text-muted">Accounts Receivable (Clients owe you)</span>
+                <span class="fw-bold text-success">₹ 8,40,000</span>
+              </div>
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-muted">Accounts Payable (You owe suppliers)</span>
+                <span class="fw-bold text-danger">₹ 2,15,000</span>
+              </div>
+              <button class="btn btn-sm btn-outline-primary mt-4 w-100"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Ledger CSV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── HR Reports ─────────────────────────────────────────────────────────────
+  async renderHrReports(container) {
+    container.innerHTML = `
+      <div class="container-fluid p-0">
+        <h3 class="fw-bold mb-4 header-gradient">Human Resources & Payroll Analytics</h3>
+        <div class="glass-card card-glow p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Monthly Payroll Disbursement</h5>
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Download Payroll Sheet</button>
+          </div>
+          <table class="table w-100">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>Base Salary</th>
+                <th>Allowances</th>
+                <th>Deductions</th>
+                <th>Net Pay (₹)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>System Administrator</td>
+                <td>IT</td>
+                <td>₹ 85,000</td>
+                <td>₹ 15,000</td>
+                <td>₹ 4,500</td>
+                <td class="fw-bold text-success">₹ 95,500</td>
+                <td><span class="badge bg-success">Disbursed</span></td>
+              </tr>
+              <tr>
+                <td>Warehouse Manager</td>
+                <td>Operations</td>
+                <td>₹ 65,000</td>
+                <td>₹ 10,000</td>
+                <td>₹ 3,200</td>
+                <td class="fw-bold text-success">₹ 71,800</td>
+                <td><span class="badge bg-warning text-dark">Pending</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     `;

@@ -152,6 +152,32 @@ class POSModule {
     this.cart = [];
     await this.initPOSData();
     this.setupPOSListeners();
+
+    window.addEventListener('online', this.syncOfflineQueue.bind(this));
+    if (navigator.onLine) {
+      this.syncOfflineQueue();
+    }
+  }
+
+  async syncOfflineQueue() {
+    const queue = JSON.parse(localStorage.getItem('posOfflineQueue') || '[]');
+    if (queue.length === 0) return;
+    
+    window.app.showToast(`Syncing ${queue.length} offline bills...`, 'info');
+    let synced = 0;
+    const remainingQueue = [];
+    
+    for (const item of queue) {
+      try {
+        const res = await window.api.post('/pos/bill', item.payload);
+        if (res.success) synced++;
+      } catch (e) {
+        remainingQueue.push(item);
+      }
+    }
+    
+    localStorage.setItem('posOfflineQueue', JSON.stringify(remainingQueue));
+    if (synced > 0) window.app.showToast(`Successfully synced ${synced} offline bills!`, 'success');
   }
 
   async initPOSData() {
@@ -286,6 +312,9 @@ class POSModule {
       };
 
       try {
+        if (!navigator.onLine) {
+          throw new Error('Network offline');
+        }
         const res = await window.api.post('/pos/bill', payload);
         if (res.success) {
           window.app.showToast('Bill generated and printed successfully');
@@ -295,7 +324,17 @@ class POSModule {
           this.printReceipt(res.data.invoice);
         }
       } catch (err) {
-        window.app.showToast(err.message, 'danger');
+        if (err.message === 'Network offline' || err.message === 'Failed to fetch') {
+          const queue = JSON.parse(localStorage.getItem('posOfflineQueue') || '[]');
+          queue.push({ payload, timestamp: new Date().toISOString() });
+          localStorage.setItem('posOfflineQueue', JSON.stringify(queue));
+          window.app.showToast('You are offline. Bill saved to offline queue and will sync automatically.', 'warning');
+          modal.hide();
+          this.cart = [];
+          this.renderCart();
+        } else {
+          window.app.showToast(err.message, 'danger');
+        }
       } finally {
         spinner.classList.add('d-none');
       }
